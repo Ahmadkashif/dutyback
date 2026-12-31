@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="t d" font-family="Archivo, Arial, sans-serif"><title id="t">Paying customers at five monthly prices, our estimate</title><desc id="d">$15: 900; $29: 660; $49: 420; $79: 240; $149: 105. One person can support about 240 customers. With a part-time helper, about 480.</desc><rect width="720" height="400" fill="#fff"/>
+<text x="20" y="28" font-size="17" font-weight="700" fill="#0f332b">Paying customers at five monthly prices (our estimate)</text>
+<line x1="70" x2="550" y1="330" y2="330" stroke="#dde5e2"/><text x="60" y="334" font-size="12" text-anchor="end" fill="#47605a">0</text>
+<line x1="70" x2="550" y1="262" y2="262" stroke="#dde5e2"/><text x="60" y="266" font-size="12" text-anchor="end" fill="#47605a">250</text>
+<line x1="70" x2="550" y1="195" y2="195" stroke="#dde5e2"/><text x="60" y="199" font-size="12" text-anchor="end" fill="#47605a">500</text>
+<line x1="70" x2="550" y1="128" y2="128" stroke="#dde5e2"/><text x="60" y="132" font-size="12" text-anchor="end" fill="#47605a">750</text>
+<line x1="70" x2="550" y1="60" y2="60" stroke="#dde5e2"/><text x="60" y="64" font-size="12" text-anchor="end" fill="#47605a">1,000</text>
+<line x1="70" x2="550" y1="265.2" y2="265.2" stroke="#47605a" stroke-width="2" stroke-dasharray="6 5"/><text x="556" y="262" font-size="12" fill="#47605a">One person</text><text x="556" y="277" font-size="12" fill="#47605a">can support 240</text>
+<line x1="70" x2="550" y1="200.4" y2="200.4" stroke="#47605a" stroke-width="2" stroke-dasharray="6 5"/><text x="556" y="197" font-size="12" fill="#47605a">With a part-time helper</text><text x="556" y="212" font-size="12" fill="#47605a">can support 480</text>
+<polyline fill="none" stroke="#0f332b" stroke-width="3" points="115.0,87.0 157.0,151.8 217.0,216.6 307.0,265.2 517.0,301.6"/>
+<circle cx="115.0" cy="87.0" r="5" fill="#0f332b" stroke="#fff" stroke-width="2"/><text x="126" y="79" font-size="13" font-weight="700" fill="#0f332b">900</text><text x="115" y="350" font-size="12" text-anchor="middle" fill="#47605a">$15</text>
+<circle cx="157.0" cy="151.8" r="5" fill="#0f332b" stroke="#fff" stroke-width="2"/><text x="168" y="144" font-size="13" font-weight="700" fill="#0f332b">660</text><text x="157" y="350" font-size="12" text-anchor="middle" fill="#47605a">$29</text>
+<circle cx="217.0" cy="216.6" r="7" fill="#a3122b" stroke="#fff" stroke-width="2"/><text x="205" y="236" text-anchor="end" font-size="13" font-weight="700" fill="#a3122b">420 (our price)</text><text x="217" y="350" font-size="12" text-anchor="middle" fill="#47605a">$49</text>
+<circle cx="307.0" cy="265.2" r="5" fill="#0f332b" stroke="#fff" stroke-width="2"/><text x="318" y="257" font-size="13" font-weight="700" fill="#0f332b">240</text><text x="307" y="350" font-size="12" text-anchor="middle" fill="#47605a">$79</text>
+<circle cx="517.0" cy="301.6" r="5" fill="#0f332b" stroke="#fff" stroke-width="2"/><text x="528" y="294" font-size="13" font-weight="700" fill="#0f332b">105</text><text x="517" y="350" font-size="12" text-anchor="middle" fill="#47605a">$149</text>
+<text x="310" y="378" font-size="12" text-anchor="middle" fill="#47605a">Price a month</text></svg>

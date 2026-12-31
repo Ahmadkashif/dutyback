@@ -1,0 +1,71 @@
+# Status
+
+Dutyback, first version. Checked December 31, 2026. Port 5234.
+
+## Tests
+- Unit and API: 181 passed, 11 files, also from a clean copy with `npm ci`.
+- Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
+- `npm audit`: 0 known problems.
+
+## Acceptance criteria
+| # | Criterion (full text in `docs/PRODUCT.md`) | State | Proof |
+|---|---|---|---|
+| 1 | Sign-up to refund file without help | Met | `tests/e2e/journey.spec.ts`, laptop and phone |
+| 2 | Columns found or matched by hand, bad rows listed | Met on made-up reports | `tests/unit/engine/import.test.ts`, browser test with odd columns. Not tried on a real report |
+| 3 | 40 hand-worked cases right, comparison published | Met | `npm run eval`, `tests/unit/engine/eval.test.ts` |
+| 4 | Rule, source and check date on each date | Met | Entry page, "The rules we use", letter |
+| 5 | Refund file holds only ticked, claimable, checked numbers | Met | `tests/api/refunds.test.ts`, browser test. Never loaded into ACE |
+| 6 | Paid money and possible money kept apart | Met | `tests/unit/engine/findings.test.ts` |
+| 7 | Court facts changed in one file | Met | `rules/rules.json`, README table, test that turns `class_open` on |
+| 8 | Correct, undo, delete, history | Met | API and browser tests |
+| 9 | Follow a claim to payment | Met | `tests/api/refunds.test.ts` |
+| 10 | Isolation, roles, limits, export, deletion | Met | `tests/api/isolation.test.ts`, `plans.test.ts`, `accounts.test.ts` |
+| 11 | axe WCAG 2.1 AA, 360 and 1280 px | Met | Browser tests visit every page |
+| 12 | Works with no outside key | Met | All tests run without keys |
+
+## Check in a browser before launch
+cbp.gov refused our reader, so we stopped there. A person should open the official page for each of these. Then change `kind` to `official` in `rules/rules.json` and set the source. Until then the product marks them "second-hand" on screen and in the letter.
+
+| Rule id | What we say | Where we read it |
+|---|---|---|
+| `ieepa_from` | Goods entered from February 4, 2025. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `ieepa_to` | Customs stopped collecting them on goods entered from February 24, 2026. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `ieepa_codes` | Rows whose number starts 9903.01 or 9903.02, with duty above zero. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `cape_types_blocked` | Duty deferral (08), reconciliation (09), warehouse entries (21 and 22), temporary import bond (23) and drawback (47). For warehouse goods the withdrawal entries are claimed instead. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `cape_protest_block` | Customs rejects entries that have an open or suspended protest. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `cape_drawback_block` | Customs rejects entries that are on a drawback claim. | [GingerControl, CAPE error decoder](https://gingercontrol.com/blog/cape-error-decoder-pillar) |
+| `cape_locked` | Once a declaration is accepted it can't be changed or withdrawn, and other corrections wait until customs liquidates the entry. Fix other mistakes on the entry first. | [SKU.io, CAPE declaration guide](https://www.sku.io/cape-declaration/) |
+| `cape_file` | A CSV with one column titled Entry Number, 11 characters each, no repeats, at most 9,999 rows. | [SKU.io, CAPE declaration guide](https://www.sku.io/cape-declaration/) |
+| `cape_pay_days` | Customs says about 60 to 90 days after it accepts a declaration. Entries on hold wait until they liquidate. | [es-003.com, CAPE errors](https://es-003.com/cape-errors-guide) |
+| `cape_offset` | Unpaid customs bills, and other corrections on the same entry, can make the refund smaller. | [es-003.com](https://es-003.com/) |
+
+Also second-hand, not in that file:
+- The report is called ES-003, and its column names. Both come from guides. A real report must be tried.
+- The rejection messages in "What customs said", and our advice for each.
+- That the exclusion heading 9903.88.69 covers each listed tariff number the way we match it. We match on the tariff number and list, and always ask a person to compare the wording.
+
+## Not proven
+- The refund file has never been loaded into ACE, and no real report has been read.
+- Stripe: the code follows the shared kit and its tests use a stand-in. No real payment was made.
+- Mail: messages go to the outbox. No mail server was tried.
+- Docker: the image was built and run on one computer, with the health check and sample working. It was not deployed anywhere.
+- No importer or broker has used it.
+- Interest is an estimate. It uses the published quarterly rates, and customs works out the final sum.
+
+## Needs a lawyer
+`src/app/privacy/page.tsx` and `src/app/terms/page.tsx` are drafts and say so in the code. Also the wording on protests, the class order, and "not a customs broker".
+
+## The owner must supply
+Web address, mail server, contact address, Stripe keys and two prices ($49 and $149 a month), a broker's view of the letter, a lawyer's review, and one real report with permission.
+
+## Changes to the shared kit's tests
+The kit's tests used notes, which this product doesn't have. They now use entries. In `tests/api/isolation.test.ts` only the lines about notes changed, and `isolation-cases.ts` covers all the new tables. `tests/unit/kit.test.ts` and `plans.test.ts` use this product's plans.
+
+## Sample workspace
+Every screen has something in it: the ledger, two loaded reports, two packs to download (one already sent, with one refund paid and one late), files and history. `tests/api/sample.test.ts` checks this.
+
+## No share links
+`src/product/shares.ts` is empty on purpose. The papers hold money and importer numbers, so they are downloaded and sent by the user, not opened by a link.
+
+## Speed
+Lighthouse 13 on the production build, on one computer. Performance on mobile: home 97, how it works 99, pricing 91. On desktop: 100 for all three. Accessibility, best practices and search are 100 on each. The home page sends 259 KB on a phone. On a laptop it is 302 KB without pictures, and 53 KB of that is other pages fetched early for faster clicks.
