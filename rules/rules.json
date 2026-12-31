@@ -1,0 +1,542 @@
+{
+ "about": "Every rule dutyback uses. Edit a value here, change its checked date, and restart. 'official' means we opened the court, statute or Federal Register page. 'second-hand' means we know it only through another site, because customs' own site refused our automated request.",
+ "facts": [
+  {
+   "id": "scotus",
+   "kind": "official",
+   "label": "The emergency tariffs were unlawful",
+   "value": "2026-02-20",
+   "text": "On February 20, 2026 the Supreme Court held that the emergency powers act (IEEPA) does not allow tariffs. Customs had collected them since early February 2025.",
+   "source": {
+    "title": "Customs notice on court-ordered refunds, Federal Register, October 5, 2026",
+    "url": "https://www.federalregister.gov/documents/full_text/html/2026/10/05/2026-20228.html"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_days",
+   "kind": "official",
+   "label": "Days after liquidation that customs' refund tool accepts",
+   "value": 80,
+   "text": "Entries not yet liquidated, or liquidated in the last 80 days, can be claimed through customs' refund tool (CAPE) without a new court order.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_who",
+   "kind": "official",
+   "label": "Who may file",
+   "value": "importer or filing broker",
+   "text": "The importer of record, or the broker that filed the original entry, may submit the refund declaration. More than one declaration is allowed.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_ach",
+   "kind": "official",
+   "label": "Refunds are paid by bank transfer only",
+   "value": "ACH",
+   "text": "The importer must be set up for electronic refunds (ACH) with customs to be paid.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_order",
+   "kind": "official",
+   "label": "Old entries are now covered for importers who never sued",
+   "value": "2026-12-18",
+   "text": "The trade court ordered customs to refund emergency tariffs on entries liquidated more than 80 days ago for every importer of record in the class, once the importer or its broker files a declaration that customs accepts. Nothing is paid without filing.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_program_by",
+   "kind": "official",
+   "label": "Customs must have programmed its refund tool by",
+   "value": "2027-02-16",
+   "text": "60 days from the order of December 18, 2026, by our count. The court can allow more time.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_ready_by",
+   "kind": "official",
+   "label": "Customs must tell the court it is ready by",
+   "value": "2027-03-18",
+   "text": "30 days after programming is due, by our count. The court can allow more time. The notice will be posted on the court's page.",
+   "source": {
+    "title": "Court page for the class action",
+    "url": "https://www.cit.uscourts.gov/ieepa-refund-class-action-litigation"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_open",
+   "kind": "official",
+   "label": "Has customs opened filing for class members?",
+   "value": false,
+   "text": "Not yet on December 31, 2026. Change this to true when the court posts the notice, and older entries move to 'file now'.",
+   "source": {
+    "title": "Court page for the class action",
+    "url": "https://www.cit.uscourts.gov/ieepa-refund-class-action-litigation"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_appeal",
+   "kind": "official",
+   "label": "The government may still appeal",
+   "value": "open",
+   "text": "The order says the government keeps its right to appeal the class and the refunds. An appeal could delay or undo refunds on old entries. The judge wrote that he is not inclined to pause the order.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "class_outside",
+   "kind": "official",
+   "label": "Importers with their own lawsuit are outside the class",
+   "value": "own case",
+   "text": "Anyone who filed a separate case to recover emergency tariffs is not in the class and follows the orders in that case.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "sue_years",
+   "kind": "official",
+   "label": "Time limit to sue in the trade court",
+   "value": 2,
+   "text": "A case must start within two years after the claim first arises. For the earliest entries that could be as early as February 4, 2027. When the claim arises is not settled.",
+   "source": {
+    "title": "28 U.S.C. 2636(i)",
+    "url": "https://www.law.cornell.edu/uscode/text/28/2636"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "sue_tolled",
+   "kind": "official",
+   "label": "The class case pauses that limit for class members' own claims",
+   "value": "paused",
+   "text": "The court noted that class members' individual claims are paused while the class case runs, including during an appeal. That does not cover a later, second class action. Ask a trade lawyer before relying on it.",
+   "source": {
+    "title": "Freestyle World v. U.S. Customs and Border Protection, Slip Op. 26-156, December 18, 2026",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-156.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "ieepa_from",
+   "kind": "second-hand",
+   "label": "First day of emergency tariffs",
+   "value": "2025-02-04",
+   "text": "Goods entered from February 4, 2025.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "ieepa_to",
+   "kind": "second-hand",
+   "label": "Last day of emergency tariffs",
+   "value": "2026-02-23",
+   "text": "Customs stopped collecting them on goods entered from February 24, 2026.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "ieepa_codes",
+   "kind": "second-hand",
+   "label": "Tariff numbers that carry emergency tariffs",
+   "value": [
+    "9903.01",
+    "9903.02"
+   ],
+   "text": "Rows whose number starts 9903.01 or 9903.02, with duty above zero.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_types_blocked",
+   "kind": "second-hand",
+   "label": "Entry types the refund tool refuses",
+   "value": [
+    "08",
+    "09",
+    "21",
+    "22",
+    "23",
+    "47"
+   ],
+   "text": "Duty deferral (08), reconciliation (09), warehouse entries (21 and 22), temporary import bond (23) and drawback (47). For warehouse goods the withdrawal entries are claimed instead.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_protest_block",
+   "kind": "second-hand",
+   "label": "An open protest blocks a refund declaration",
+   "value": "blocked",
+   "text": "Customs rejects entries that have an open or suspended protest.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_drawback_block",
+   "kind": "second-hand",
+   "label": "A drawback claim blocks a refund declaration",
+   "value": "blocked",
+   "text": "Customs rejects entries that are on a drawback claim.",
+   "source": {
+    "title": "GingerControl, CAPE error decoder",
+    "url": "https://gingercontrol.com/blog/cape-error-decoder-pillar"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_locked",
+   "kind": "second-hand",
+   "label": "After acceptance the entry is locked",
+   "value": "locked",
+   "text": "Once a declaration is accepted it can't be changed or withdrawn, and other corrections wait until customs liquidates the entry. Fix other mistakes on the entry first.",
+   "source": {
+    "title": "SKU.io, CAPE declaration guide",
+    "url": "https://www.sku.io/cape-declaration/"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_file",
+   "kind": "second-hand",
+   "label": "The file customs accepts",
+   "value": {
+    "header": "Entry Number",
+    "max": 9999,
+    "length": 11
+   },
+   "text": "A CSV with one column titled Entry Number, 11 characters each, no repeats, at most 9,999 rows.",
+   "source": {
+    "title": "SKU.io, CAPE declaration guide",
+    "url": "https://www.sku.io/cape-declaration/"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_pay_days",
+   "kind": "second-hand",
+   "label": "Usual wait for the money",
+   "value": [
+    60,
+    90
+   ],
+   "text": "Customs says about 60 to 90 days after it accepts a declaration. Entries on hold wait until they liquidate.",
+   "source": {
+    "title": "es-003.com, CAPE errors",
+    "url": "https://es-003.com/cape-errors-guide"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "cape_offset",
+   "kind": "second-hand",
+   "label": "Customs may take what you owe out of the refund",
+   "value": "offset",
+   "text": "Unpaid customs bills, and other corrections on the same entry, can make the refund smaller.",
+   "source": {
+    "title": "es-003.com",
+    "url": "https://es-003.com/"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "protest_days",
+   "kind": "official",
+   "label": "Days to protest after liquidation",
+   "value": 180,
+   "text": "A protest must be filed within 180 days after liquidation.",
+   "source": {
+    "title": "19 U.S.C. 1514(c)(3)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1514"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "protest_contents",
+   "kind": "official",
+   "label": "What a protest must contain",
+   "value": "list",
+   "text": "Name and address, importer number, entry number and date, liquidation date, the goods, the reason for the objection, any earlier protest on the same issue, and a statement about drawback.",
+   "source": {
+    "title": "19 CFR 174.13",
+    "url": "https://www.law.cornell.edu/cfr/text/19/174.13"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "psc_days",
+   "kind": "official",
+   "label": "Days after entry to correct an entry",
+   "value": 300,
+   "text": "A correction (post-summary correction) must reach customs within 300 days of entry or up to 15 days before the scheduled liquidation, whichever comes first. Entries on extension or suspension follow other limits.",
+   "source": {
+    "title": "Customs notice, Federal Register, July 6, 2026",
+    "url": "https://www.federalregister.gov/documents/2026/07/06/2026-13574/modification-and-clarification-of-the-national-customs-automation-program-test-regarding"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "psc_before_liq",
+   "kind": "official",
+   "label": "Days before scheduled liquidation when corrections stop",
+   "value": 15,
+   "text": "Corrections stop 15 days before the scheduled liquidation date.",
+   "source": {
+    "title": "Customs notice, Federal Register, July 6, 2026",
+    "url": "https://www.federalregister.gov/documents/2026/07/06/2026-13574/modification-and-clarification-of-the-national-customs-automation-program-test-regarding"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "liq_cycle",
+   "kind": "official",
+   "label": "Usual days from entry to liquidation",
+   "value": 314,
+   "text": "Customs' standard cycle is 314 days, but it can be shorter or longer. We use it only when your report has no scheduled date, to warn you early.",
+   "source": {
+    "title": "Customs rule on liquidation notices, Federal Register, December 12, 2016",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2016-12-12/html/2016-29656.htm"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "deemed_years",
+   "kind": "official",
+   "label": "An entry liquidates by law after",
+   "value": 1,
+   "text": "An entry that customs has not liquidated within one year is treated as liquidated, unless it was extended or suspended.",
+   "source": {
+    "title": "19 U.S.C. 1504(a)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1504"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "fta_years",
+   "kind": "official",
+   "label": "Years to claim a trade agreement rate after import",
+   "value": 1,
+   "text": "If goods qualified under certain trade agreements but nobody claimed it at entry, the importer can claim the extra duty and processing fee back within one year of import, with a certificate of origin.",
+   "source": {
+    "title": "19 U.S.C. 1520(d)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1520"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "fta_countries",
+   "kind": "official",
+   "label": "Trade agreement countries this covers",
+   "value": {
+    "CA": "USMCA",
+    "MX": "USMCA",
+    "KR": "Korea",
+    "CL": "Chile",
+    "CO": "Colombia",
+    "PA": "Panama",
+    "PE": "Peru",
+    "OM": "Oman",
+    "CR": "CAFTA-DR",
+    "DO": "CAFTA-DR",
+    "SV": "CAFTA-DR",
+    "GT": "CAFTA-DR",
+    "HN": "CAFTA-DR",
+    "NI": "CAFTA-DR"
+   },
+   "text": "Only the agreements named in the law. Other agreements, such as Australia or Singapore, have no late claim under it.",
+   "source": {
+    "title": "19 U.S.C. 1520(d)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1520"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "drawback_years",
+   "kind": "official",
+   "label": "Years to claim drawback after import",
+   "value": 5,
+   "text": "A drawback claim must be filed within five years of import. Later claims are treated as abandoned.",
+   "source": {
+    "title": "19 U.S.C. 1313(r)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1313"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "drawback_share",
+   "kind": "official",
+   "label": "Share of duty drawback can return",
+   "value": 0.99,
+   "text": "Up to 99 percent of duty paid on goods that were later exported or destroyed. For swapped goods it can be less.",
+   "source": {
+    "title": "19 U.S.C. 1313(l)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1313"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "drawback_no232",
+   "kind": "official",
+   "label": "Steel, aluminum and copper duties are left out of drawback",
+   "value": "none",
+   "text": "The proclamations say no drawback is available for these duties.",
+   "source": {
+    "title": "Proclamation on steel, Federal Register, February 18, 2025",
+    "url": "https://www.federalregister.gov/documents/2025/02/18/2025-02833/adjusting-imports-of-steel-into-the-united-states"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "s122_window",
+   "kind": "official",
+   "label": "Dates of the temporary 10 percent surcharge",
+   "value": {
+    "from": "2026-02-24",
+    "through": "2026-07-23"
+   },
+   "text": "A 10 percent surcharge under section 122 ran from February 24 to July 24, 2026.",
+   "source": {
+    "title": "Proclamation, Federal Register, February 25, 2026",
+    "url": "https://www.federalregister.gov/documents/2026/02/25/2026-03824/imposing-a-temporary-import-surcharge-to-address-fundamental-international-payments-problems"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "s122_case",
+   "kind": "official",
+   "label": "The surcharge is being fought in court",
+   "value": "2026-05-07",
+   "text": "The trade court ruled against the surcharge on May 7, 2026, for the importers in that case only. The government appealed and there is no refund process. A protest inside 180 days may keep your place. Ask a trade lawyer.",
+   "source": {
+    "title": "Oregon v. United States, Slip Op. 26-47",
+    "url": "https://www.cit.uscourts.gov/sites/cit/files/26-47.pdf"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "deposit_days",
+   "kind": "official",
+   "label": "Working days to pay duty after entry",
+   "value": 10,
+   "text": "The entry summary is due with the duty within 10 working days. We start interest there when your report has no payment date.",
+   "source": {
+    "title": "19 CFR 142.12(b)",
+    "url": "https://www.law.cornell.edu/cfr/text/19/142.12"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "interest_law",
+   "kind": "official",
+   "label": "Refunds carry interest",
+   "value": "interest",
+   "text": "Interest runs from the day you paid the duty to the day customs liquidates or reliquidates the entry.",
+   "source": {
+    "title": "19 U.S.C. 1505(c)",
+    "url": "https://www.law.cornell.edu/uscode/text/19/1505"
+   },
+   "checked": "2026-12-31"
+  },
+  {
+   "id": "interest_rates",
+   "kind": "official",
+   "label": "Interest rates on refunds",
+   "value": {
+    "corporation": [
+     [
+      "2024-10-01",
+      7
+     ],
+     [
+      "2025-01-01",
+      6
+     ],
+     [
+      "2026-04-01",
+      5
+     ],
+     [
+      "2026-07-01",
+      6
+     ],
+     [
+      "2027-01-01",
+      7
+     ]
+    ],
+    "other": [
+     [
+      "2024-10-01",
+      8
+     ],
+     [
+      "2025-01-01",
+      7
+     ],
+     [
+      "2026-04-01",
+      6
+     ],
+     [
+      "2026-07-01",
+      7
+     ],
+     [
+      "2027-01-01",
+      8
+     ]
+    ]
+   },
+   "text": "Yearly percent, set each quarter and compounded daily. Corporations get the lower rate.",
+   "source": {
+    "title": "Customs notice, Federal Register, December 18, 2026",
+    "url": "https://www.federalregister.gov/documents/2026/12/18/2026-25815/quarterly-irs-interest-rates-used-in-calculating-interest-on-overdue-accounts-and-refunds-of-customs"
+   },
+   "checked": "2026-12-31",
+   "good_through": "2027-03-31"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+import { addDays, type Day } from "../engine/dates.ts";
+import { showEntry } from "../engine/format.ts";
+import { importRows } from "../engine/import.ts";
+import { inFile, type PackItem } from "../engine/packet.ts";
+import { db } from "../server/db.ts";
+import { saveFile } from "../server/files.ts";
+import type { Scoped } from "../server/scoped.ts";
+import { openBook, saveProfile, today } from "./book.ts";
+import { store } from "./reports.ts";
+
+type Goods = [origin: string, what: string, value: number, duties: [string, number][]];
+/** A made-up importer. Dates move with today, so the sample always shows every situation. */
+export function sampleRows(day: Day): string[][] {
+  const out = [["Entry Summary Number", "Entry Date", "Importer Number", "Entry Type Code", "Line Number", "HTS Number - Full", "Line Tariff Duty Amount", "Line Tariff Goods Value Amount", "HTS Rate", "Country of Origin Code", "Special Program Indicator", "Line Description", "Liquidation Status", "Liquidation Date"]];
+  const ago = (n: number) => addDays(day, -n);
+  let n = 4100;
+  // Customs has a year to liquidate. After that an open entry would look wrong, so the sample shows it as just liquidated.
+  const open = (entered: Day): [string, Day | ""] => (addDays(entered, 330) > day ? ["Unliquidated", ""] : ["Liquidated", ago(20)]);
+  const entry = (entered: Day, status: string, liquidated: Day | "", lines: Goods[], { type = "01", importer = "12-3456789", filer = "8SP" } = {}) => {
+    const number = `${filer}${String(++n).padStart(7, "0")}${(n * 7) % 10}`;
+    lines.forEach(([origin, what, value, duties], i) => { for (const [hts, rate] of duties) out.push([number, entered, importer, type, String(i + 1), hts, ((value * rate) / 100).toFixed(2), String(value), `${rate}%`, origin, "", hts.startsWith("99") ? "" : what, status, liquidated]); });
+    return number;
+  };
+  const cn = (goods: string, what: string, value: number, base: number, ...special: [string, number][]): Goods => ["CN", what, value, [...special, [goods, base]]];
+  const fent: [string, number] = ["9903.01.24", 20], recip: [string, number] = ["9903.01.25", 10], list3: [string, number] = ["9903.88.03", 25], list4: [string, number] = ["9903.88.15", 7.5];
+  // Liquidated 74 days ago: six days left on the quick route.
+  entry("2025-12-12", "Liquidated", ago(74), [cn("9503.00.0073", "Wooden toy trains", 14300, 0, fent, recip)]);
+  entry("2025-12-20", "Liquidated", ago(61), [cn("9503.00.0073", "Wooden puzzles", 9850, 0, fent, recip), cn("4202.92.0807", "Toy storage bags", 3120, 17.6, fent, recip, list3)]);
+  entry("2026-01-06", "Liquidated", ago(33), [cn("9405.21.6010", "Desk lamps", 8240, 3.7, fent, recip, list3)]);
+  entry("2026-02-03", ...open("2026-02-03"), [cn("9503.00.0073", "Stacking blocks", 11700, 0, fent, recip)]);
+  entry("2026-02-11", "Extended", "", [["VN", "Children's chairs", 7600, [["9903.02.69", 20], ["9401.61.6011", 0]]]]);
+  // Liquidated long ago: the court's December order.
+  entry("2025-03-14", "Liquidated", ago(293), [cn("9503.00.0073", "Wooden toy trains", 21600, 0, fent)]);
+  entry("2025-04-22", "Liquidated", ago(251), [cn("6302.60.0020", "Towels", 5230, 9.1, fent, recip, list4)]);
+  entry("2025-08-28", "Liquidated", ago(128), [cn("9503.00.0073", "Toy kitchens", 16900, 0, fent, recip)]);
+  // Another way in: an exclusion, a late trade agreement claim, a sum that is off, the surcharge.
+  entry(ago(205), "Unliquidated", "", [cn("9403.99.5005", "Chair parts", 6400, 0, list3)]);
+  entry(ago(338), "Unliquidated", "", [["MX", "Cotton T-shirts", 8800, [["6109.10.0012", 16.5]]]]);
+  const wrong = entry(ago(160), "Unliquidated", "", [cn("9503.00.0073", "Puzzles", 5000, 0, list4)]);
+  for (const r of out) if (r[0] === wrong && r[5] === "9903.88.15") r[6] = "1250.00";
+  entry("2026-04-09", "Liquidated", ago(12), [["VN", "Children's chairs", 9100, [["9903.03.01", 10], ["9401.61.6011", 0]]]]);
+  // Not yours to claim.
+  entry("2026-01-19", ...open("2026-01-19"), [cn("9503.00.0073", "Sent by courier, courier is importer", 640, 0, fent, recip)], { importer: "98-7654321", filer: "Q42" });
+  // Already claimed.
+  entry("2026-01-27", ...open("2026-01-27"), [cn("9503.00.0073", "Dolls' houses", 12800, 0, fent, recip)]);
+  entry("2025-12-02", ...open("2025-12-02"), [cn("9503.00.0073", "Wooden cars", 4900, 0, fent, recip)]);
+  return out;
+}
+
+const csv = (rows: string[][]) => `${rows.map((r) => r.map((c) => (/[",]/.test(c) ? `"${c}"` : c)).join(",")).join("\r\n")}\r\n`;
+export const sampleCsv = (day: Day) => csv(sampleRows(day));
+
+/**
+ * Fills a sample workspace. Used by "try it with sample data" and by `npm run seed`. Every name and number is made up.
+ * The story: two entries were filed 104 days ago. One is paid, one is late. A new report came in two days ago, and the next pack is ready to send.
+ */
+export async function seedSample({ id, data }: { id: string; data: Scoped }) {
+  const day = today(), who = "Sample Owner", ago = (n: number) => addDays(day, -n), at = (n: number, time: string) => `${ago(n)}T${time}:00.000Z`;
+  const ws = { id, data, userName: who }, profile = { importers: ["12-3456789"], corporation: true, bankReady: "unknown" as const, ownLawsuit: false, exported: {} };
+  const said = (n: number, time: string, action: string, subject: string, after?: unknown) =>
+    db().prepare("insert into audit (workspace_id, user_id, user_name, action, subject, before, after, at) values (?, null, ?, ?, ?, null, ?, ?)").run(id, who, action, subject, after === undefined ? null : JSON.stringify(after), at(n, time));
+  const load = async (rows: string[][], n: number, name: string) => {
+    const file = await saveFile(id, null, { name, bytes: new TextEncoder().encode(csv(rows)) });
+    const { report, change } = store(ws, importRows(rows, { asOf: ago(n) }), { name, asOf: ago(n), fileId: file.id });
+    data.update("report", report.id, { created_at: at(n, "14:05") });
+    said(n, "14:05", "report.loaded", name, change);
+  };
+  /** Freezes what the ledger said on that day, as "Prepare papers" does. */
+  const pack = (n: number, title: string, pick: (i: PackItem) => boolean) => {
+    const items = openBook(data, ago(n)).items.filter((i) => inFile(i) && pick(i));
+    data.insert("pack", { title, approved_by: who, made_on: ago(n), items: JSON.stringify(items), created_at: at(n, "14:40") });
+    said(n, "14:40", "pack.approved", title, { approvedBy: who, items: items.length, refundFile: items.length });
+  };
+
+  const rows = sampleRows(day), numbers = [...new Set(rows.slice(1).map((r) => r[0]))], [late, paid] = numbers.slice(-2);
+  // The older report has the two entries as they stood then: not liquidated.
+  await load([rows[0], ...rows.slice(1).filter((r) => r[0] === late || r[0] === paid).map((r) => [...r.slice(0, 12), "Unliquidated", ""])], 106, "es003-first-two-entries.csv");
+  saveProfile(data, profile);
+  pack(104, "First two refund claims", () => true);
+  data.insert("claim", { entry: late, route: "refund", state: "accepted", claim_on: ago(104), reference: "SAMPLE-1", by_name: who });
+  said(104, "15:10", "claim.accepted", showEntry(late));
+  data.insert("claim", { entry: paid, route: "refund", state: "paid", claim_on: ago(20), reference: "SAMPLE-1", paid: 152_113, by_name: who });
+  said(20, "16:30", "claim.paid", showEntry(paid));
+  await load(rows, 2, "es003-all-entries.csv");
+  pack(1, "Refund claims to send now", (i) => !!i.finding.actBy);
+}
