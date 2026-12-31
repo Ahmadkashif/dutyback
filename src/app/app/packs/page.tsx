@@ -4,6 +4,7 @@ import { Do } from "@/client/account-forms";
 import { RecordForm } from "@/client/ledger";
 import { count, longDay, money } from "@/engine/format";
 import { filerOf, inFile, type PackItem, totalOf } from "@/engine/packet";
+import { canDelete } from "@/product/finished";
 import { openBook, type PackRow } from "@/product/book";
 import { pageWorkspace } from "@/server/page";
 
@@ -34,7 +35,7 @@ export default async function Page() {
             {filers.length > 1 && <p>These entries were filed by {filers.length} brokers. Each can only file its own: {filers.map((f) => <span key={f}><a href={`${to("csv")}&filer=${f}`} download>file for {f}</a>{" "}</span>)}. The full file is for filing as importer.</p>}
             {file.length > 0 && <details><summary>How to file it</summary><ol><li>Send the letter and refund file to the broker that filed the entries. Or, if you have your own ACE account as importer, open the refund declaration (CAPE) there.</li><li>Load the CSV as it is. Opening and saving it in Excel can drop leading zeros.</li><li>Write down the claim number customs gives you, then record it here.</li></ol></details>}
             {refunds.length > 0 && <details><summary>Record what happened to the refund file</summary><RecordForm keys={refunds.map((i) => i.finding.key)} today={book.today} /></details>}
-            <div className="link danger"><Do path={`/api/packs/${p.id}`} method="DELETE" confirm={`Delete ${p.title}? Your entries stay.`}>Delete pack</Do></div>
+            {canDelete(ws, { finished_at: p.created_at }) && <div className="link danger"><Do path={`/api/packs/${p.id}`} method="DELETE" confirm={`Delete ${p.title}, with its letter, refund file and spreadsheet? Your entries stay.`}>Delete pack</Do></div>}
           </section>
         );
       })}

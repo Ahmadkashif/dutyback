@@ -5,9 +5,10 @@ import { EntryForm } from "@/client/entry-form";
 import { RecordForm } from "@/client/ledger";
 import { authority, authorityName, dots, linesOf } from "@/engine/classify";
 import { exclusionsFor, findingsFor } from "@/engine/findings";
-import { longDay, money, showEntry } from "@/engine/format";
+import { count, longDay, money, showEntry } from "@/engine/format";
 import { exclusions, fact } from "@/engine/rules";
 import { type ClaimRow, type EntryRow, readProfile, rules, toClaim, toEntry, today } from "@/product/book";
+import { askOwner, canDelete } from "@/product/finished";
 import { ActBy, Rail, Tag } from "@/product/view";
 import { pageWorkspace } from "@/server/page";
 
@@ -55,7 +56,9 @@ export default async function Page({ params, searchParams }: PageProps<"/app/ent
         <div className="scroll" tabIndex={0} role="region" aria-label="Duty by tariff line"><table className="num duties"><thead><tr><th>Line</th><th>Tariff number</th><th>Law</th><th>Goods</th><th className="r">Duty paid</th></tr></thead><tbody>{e.rows.map((r, i) => <tr key={i}><td>{r.line}</td><td>{dots(r.hts)}<span className="under">{[authorityName[authority(r.hts, rules)], r.description, r.origin].filter(Boolean).join(", ")}</span></td><td>{authorityName[authority(r.hts, rules)]}</td><td>{[r.description, r.origin].filter(Boolean).join(", ")}</td><td className="r">{money(r.duty)}</td></tr>)}</tbody></table></div>
       </section>
       <section aria-labelledby="ed"><h2 id="ed">Correct this entry</h2><p>Change it here if the report was wrong. This does not change anything at customs.</p><EntryForm id={row.id} entry={e} facts={{ ...facts, note: row.note }} /></section>
-      <section aria-labelledby="de"><h2 id="de">Delete this entry</h2><p>Takes the entry and its records out of Dutyback.</p><div className="danger"><Do path={`/api/entries/${row.id}`} method="DELETE" confirm="Delete this entry and its records?" then="/app">Delete entry</Do></div></section>
+      <section aria-labelledby="de"><h2 id="de">Delete this entry</h2>{canDelete(ws, row)
+        ? <><p>Takes the entry and its records out of Dutyback.</p><div className="danger"><Do path={`/api/entries/${row.id}`} method="DELETE" confirm={`Delete entry ${showEntry(row.number)} and ${claims.length ? `its ${count(claims.length, "record")} of what happened` : "its duty lines"}?`} then="/app">Delete entry</Do></div></>
+        : <p>This entry has an answer on record. {askOwner(ws)}</p>}</section>
     </>
   );
 }

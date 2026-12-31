@@ -7,7 +7,7 @@ import type { Scoped } from "../server/scoped.ts";
 
 export type EntryRow = {
   id: string; created_at: string; updated_at: string; number: string; importer: string | null; type: string | null; entry_date: string | null; paid_date: string | null; liquidation: Liquidation;
-  liquidation_date: string | null; reconciliation: number | null; as_of: string; rows: string; open_protest: number; on_drawback: number; note: string;
+  liquidation_date: string | null; reconciliation: number | null; as_of: string; rows: string; open_protest: number; on_drawback: number; note: string; finished_at: string | null;
 };
 export type ClaimRow = { id: string; created_at: string; entry: string; route: string; state: Claim["state"]; claim_on: string; reference: string | null; reason: string | null; paid: number | null; by_name: string };
 export type ReportRow = { id: string; created_at: string; name: string; file_id: string | null; as_of: string; summary: string; before: string; undone_at: string | null; by_name: string };

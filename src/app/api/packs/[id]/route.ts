@@ -1,6 +1,7 @@
 import { strToU8, zipSync } from "fflate";
 import { capeFiles } from "@/engine/cape";
 import { filerOf, inFile, ledgerXlsx, packetPdf, type PackItem } from "@/engine/packet";
+import { assertCanDelete } from "@/product/finished";
 import { type PackRow, readProfile, rules } from "@/product/book";
 import { api, download } from "@/server/api";
 import { Oops } from "@/server/errors";
@@ -23,4 +24,10 @@ export const GET = api(async ({ ws, req, params }) => {
     default: return { pack: { ...row, items } };
   }
 });
-export const DELETE = api(({ ws, params }) => { const p = ws.data.remove<PackRow>("pack", params.id, "That pack"); ws.record("pack.deleted", p.title); });
+/** Papers are approved from the moment they are made. */
+export const DELETE = api(({ ws, params }) => {
+  const p = ws.data.get<PackRow>("pack", params.id, "That pack");
+  assertCanDelete(ws, { finished_at: p.created_at }, `${p.title} was approved by ${p.approved_by}.`);
+  ws.data.remove("pack", p.id);
+  ws.record("pack.deleted", p.title);
+});

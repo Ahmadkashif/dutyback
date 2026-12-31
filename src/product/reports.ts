@@ -1,10 +1,13 @@
 import { authority } from "../engine/classify.ts";
+import { showEntry } from "../engine/format.ts";
 import { type Imported, importRows, type Mapping, mergeEntry } from "../engine/import.ts";
 import { readText, readXlsx } from "../engine/table.ts";
 import { db } from "../server/db.ts";
 import { Oops } from "../server/errors.ts";
 import { assertRoom } from "../server/plans.ts";
 import type { Scoped } from "../server/scoped.ts";
+import type { Workspace } from "../server/workspace.ts";
+import { assertCanDelete } from "./finished.ts";
 import { type EntryRow, entryRows, fromEntry, type ReportRow, rules, toEntry } from "./book.ts";
 
 const MAX_ROWS = 200_000;
@@ -57,15 +60,19 @@ export function store(ws: { id: string; data: Scoped; userName: string }, got: I
 }
 
 /** Puts every entry back as it was before the newest report. */
-export function undo(data: Scoped, id: string): ReportRow {
+export function undo(ws: Pick<Workspace, "id" | "data" | "role">, id: string): ReportRow {
+  const { data } = ws;
   const report = data.get<ReportRow>("report", id, "That report");
   if (report.undone_at) throw new Oops(409, "This report was already undone.");
   const newer = data.list<ReportRow>("report", { desc: true }).find((r) => !r.undone_at);
   if (newer && newer.id !== id) throw new Oops(409, `Undo the newer report first: ${newer.name}.`);
   const before = JSON.parse(report.before) as { added: string[]; changed: EntryRow[] };
+  const added = before.added.flatMap((entry) => data.find<EntryRow>("entry", entry) ?? []);
+  for (const e of added) assertCanDelete(ws, e, `Undo would delete entry ${showEntry(e.number)}, which has an answer on record.`);
   return db().transaction(() => {
-    for (const entry of before.added) if (data.find("entry", entry)) data.remove("entry", entry);
-    for (const { id: entry, ...row } of before.changed) if (data.find("entry", entry)) data.update("entry", entry, row);
+    for (const e of added) data.remove("entry", e.id);
+    // Whether customs ever answered is not part of the report, so Undo leaves that mark alone.
+    for (const { id: entry, finished_at: _, ...row } of before.changed) if (data.find("entry", entry)) data.update("entry", entry, row);
     return data.update<ReportRow>("report", id, { undone_at: new Date().toISOString() });
   })();
 }
