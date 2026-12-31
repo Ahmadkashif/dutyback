@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { product } from "@config";
 import { Do, UploadForm } from "@/client/account-forms";
-import { listFiles } from "@/server/files";
+import { fileInUse, listFiles } from "@/server/files";
 import { pageWorkspace } from "@/server/page";
 
 export const metadata: Metadata = { title: "Files" };
@@ -14,7 +14,7 @@ export default async function Page() {
       <h1>Files</h1><p>Every report you load is kept here. You can add broker papers and customs letters too.</p>
       <UploadForm accept={product.uploads.types.join(",")} />
       {files.length === 0 && <p>No files yet. Files can be up to {product.uploads.maxMb} MB.</p>}
-      <ul className="plainlist">{files.map((f) => <li key={f.id}><a href={`/api/files/${f.id}`}>{f.name}</a><Do path={`/api/files/${f.id}`} method="DELETE" confirm={`Delete ${f.name}?`}>Delete</Do></li>)}</ul>
+      <ul className="plainlist">{files.map((f) => <li key={f.id}><a href={`/api/files/${f.id}`}>{f.name}</a>{fileInUse(ws.id, f.id) ? <span>Kept with its report</span> : <Do path={`/api/files/${f.id}`} method="DELETE" confirm={`Delete ${f.name}?`}>Delete</Do>}</li>)}</ul>
     </>
   );
 }
