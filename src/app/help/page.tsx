@@ -26,6 +26,8 @@ export default function Page() {
       <p>Be careful. Don't pay, or share a password, on a call you didn't start. Ask your own broker before you give anyone access to your ACE account or bank details.</p>
       <h2>Can other people in my business see this?</h2>
       <p>Yes. An owner can invite people from the Workspace page. Members can work on entries. Only owners can invite, pay or delete the workspace.</p>
+      <h2>Why can&apos;t I delete this entry or pack?</h2>
+      <p>Customs has answered on that entry, or the papers were approved, so only an owner can delete it. The Workspace page shows who the owners are. If you have just one, that owner can choose &quot;Make owner&quot; beside a second name there, so that work goes on while they are away.</p>
       <p>Something else? <Link href="/contact">Write to us</Link>.</p>
     </Site>
   );

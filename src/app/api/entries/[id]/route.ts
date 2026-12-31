@@ -1,5 +1,6 @@
 import { showEntry } from "@/engine/format";
 import { type ClaimRow, type EntryRow, fromEntry, toEntry, today } from "@/product/book";
+import { assertCanDelete } from "@/product/finished";
 import { EntryChange } from "@/product/input";
 import { api } from "@/server/api";
 import { db } from "@/server/db";
@@ -16,6 +17,8 @@ export const PATCH = api(async ({ ws, params, body }) => {
   return { entry };
 });
 export const DELETE = api(({ ws, params }) => {
+  const old = ws.data.get<EntryRow>("entry", params.id, "That entry");
+  assertCanDelete(ws, old, `Entry ${showEntry(old.number)} has an answer on record.`);
   const entry = db().transaction(() => {
     const gone = ws.data.remove<EntryRow>("entry", params.id, "That entry");
     for (const c of ws.data.list<ClaimRow>("claim", { where: { entry: gone.number } })) ws.data.remove("claim", c.id);
