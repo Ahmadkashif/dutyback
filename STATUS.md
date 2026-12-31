@@ -3,7 +3,7 @@
 Dutyback, first version. Checked December 31, 2026. Port 5234.
 
 ## Tests
-- Unit and API: 181 passed, 11 files, also from a clean copy with `npm ci`.
+- Unit and API: 182 passed, 11 files, also from a clean copy with `npm ci`.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 

@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import Stripe from "stripe";
 import { afterEach, expect, test } from "vitest";
 import { db } from "@/server/db";
 import { saveFile } from "@/server/files";
-import { standing, stripeWebhook } from "@/server/plans";
+import { standing, stripe, stripeWebhook } from "@/server/plans";
 import { newEntry } from "./entry";
 import { signUp, upload } from "./helpers";
 
@@ -72,4 +73,16 @@ test("plan limits hold for members, storage and the product's own things", async
   const f = await saveFile(p.ws, null, { name: "a.csv", bytes: Buffer.from("a,b") });
   db().prepare("update file set bytes = 50000000 where id = ?").run(f.id);
   expect((await p.post("/api/files", upload("b.csv", "a,b"))).status).toBe(402);
+});
+
+test("no usage data goes to Stripe or to the makers of Next.js", () => {
+  billing();
+  // The library turns its timings and its computer id off with this one switch, which is on unless told otherwise.
+  const on = (s: Stripe) => (s as unknown as { getTelemetryEnabled(): boolean }).getTelemetryEnabled();
+  expect([on(new Stripe("sk_test_made_up")), on(stripe())]).toEqual([true, false]);
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+  const next = Object.values(scripts).filter((s) => /\bnext (dev|build|start|typegen)\b/.test(s));
+  expect(next.length).toBeGreaterThanOrEqual(4);
+  for (const s of next) expect(s).toMatch(/^NEXT_TELEMETRY_DISABLED=1 next /);
+  expect(readFileSync("Dockerfile", "utf8").split(/^FROM /m).at(-1)).toMatch(/^ENV .*NEXT_TELEMETRY_DISABLED=1/m);
 });

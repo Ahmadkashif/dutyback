@@ -56,9 +56,10 @@ export function assertRoom(workspaceId: string, name: string, { adding = 1, invi
 
 // Stripe. Nothing below runs until billingOn().
 
-const stripe = () => {
+/** Payments go to Stripe. Its library would also send timings and a computer id, so that is off. */
+export const stripe = () => {
   if (!billingOn()) throw new Oops(409, "Payments are not switched on yet. Your free trial goes on until they are.", "billing_off");
-  return new Stripe(env.stripeKey!);
+  return new Stripe(env.stripeKey!, { telemetry: false });
 };
 
 export async function checkoutUrl(workspaceId: string, planId: string, email: string) {
