@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { addYears } from "@/engine/dates";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { addDays, addYears } from "@/engine/dates";
 import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
 import { rules } from "@/product/book";
-import { sampleRows } from "@/product/seed";
+import { olderReports, sampleRows } from "@/product/seed";
 import { db } from "@/server/db";
 import { Browser, signUp } from "./helpers";
 
@@ -69,10 +69,43 @@ test.each([...days, ...later])("on %s every sample line has each duty that was i
   expect(shown).toEqual(due);
 });
 
-// Emergency tariffs ended on February 23, 2026, so these entries can't keep moving with today. From February 9, 2027 the first ones would close too late.
-test.each(days)("on %s no sample entry closes, or stays open, more than a year after it was entered", (day) => {
-  const wrong = sampleRows(day).slice(1).filter((r) => r[12] !== "Extended" && (r[13] || day) > addYears(r[1], 1)).map((r) => `${r[0]} entered ${r[1]}: ${r[12]} ${r[13]}`);
+// Customs has a year to close an entry. It can extend that, to four years after entry at most. Emergency tariffs ended on February 23, 2026, so those entries get older than a year.
+const NOTE = "Customs extended this entry before it closed it.", turning = ["2027-02-09", "2027-02-18", "2027-03-13", "2027-03-14", "2027-04-22", "2027-05-18", "2027-06-04"];
+test.each([...days, ...turning, ...later])("on %s a sample entry closes after more than a year only if an older report says Extended", (day) => {
+  const older = olderReports(day), before = new Map(older.flatMap((o) => o.rows.slice(1).map((r) => [r[0], { status: r[12], asOf: addDays(day, -o.ago), entered: r[1] }])));
+  const wrong: string[] = [], long = new Set<string>();
+  for (const r of sampleRows(day).slice(1)) {
+    const end = r[13] || day;
+    if (end > addYears(r[1], 4)) wrong.push(`${r[0]} after four years`);
+    if (r[12] === "Extended" || end <= addYears(r[1], 1)) continue;
+    long.add(r[0]);
+    const was = before.get(r[0]);
+    if (r[12] !== "Liquidated" || was?.status !== "Extended" || was.asOf >= r[13] || was.asOf <= r[1]) wrong.push(`${r[0]} entered ${r[1]}: ${r[12]} ${r[13]}, before: ${was?.status} on ${was?.asOf}`);
+  }
   expect([...new Set(wrong)]).toEqual([]);
+  // No entry is called extended without need, and none stays open for more than a year.
+  expect([...before].filter(([, x]) => x.status === "Extended").map(([n]) => n).sort()).toEqual([...long].sort());
+  for (const [n, x] of before) expect(x.status === "Extended" || x.asOf <= addYears(x.entered, 1), n).toBe(true);
+});
+test.each([...days, "2026-12-31"])("on %s the older report still has two entries and no extension", (day) => {
+  expect(olderReports(day).map((o) => [o.ago, o.name, new Set(o.rows.slice(1).map((r) => `${r[0]} ${r[12]}`)).size, o.rows.some((r) => r[12] === "Extended")])).toEqual([[106, "es003-first-two-entries.csv", 2, false]]);
+});
+
+describe("a sample workspace opened later in 2027", () => {
+  afterEach(() => void vi.useRealTimers());
+  test.each([["2027-02-08", 0, 2], ["2027-02-09", 2, 2], ["2027-03-14", 8, 3]])("on %s has the note on %i entries and %i reports", async (day, noted, reports) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${day}T17:00:00Z`) });
+    db().exec("delete from entry; delete from report; delete from pack; delete from claim");
+    await new Browser().ok("POST", "/api/sample");
+    const rows = db().prepare("select number, entry_date, liquidation, liquidation_date, note from entry").all() as { number: string; entry_date: string; liquidation: string; liquidation_date: string | null; note: string }[];
+    expect(rows).toHaveLength(15);
+    const long = rows.filter((r) => r.liquidation === "liquidated" && r.liquidation_date! > addYears(r.entry_date, 1));
+    expect(long).toHaveLength(noted);
+    for (const r of rows) expect(r.note, r.number).toBe(long.includes(r) ? NOTE : "");
+    expect(db().prepare("select count(*) n from report").get()).toEqual({ n: reports });
+    const first = db().prepare("select items from pack order by made_on").get() as { items: string };
+    expect(JSON.parse(first.items).map((i: { entry: { number: string } }) => i.entry.number).sort()).toEqual(["8SP00041148", "8SP00041155"]);
+  });
 });
 
 test.each([...days, ...later])("on %s the sample shows an exclusion, a trade agreement claim, a wrong sum and the surcharge", (day) => {

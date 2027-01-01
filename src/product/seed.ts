@@ -1,4 +1,4 @@
-import { addDays, type Day } from "../engine/dates.ts";
+import { addDays, addYears, type Day } from "../engine/dates.ts";
 import { showEntry } from "../engine/format.ts";
 import { importRows } from "../engine/import.ts";
 import { inFile, type PackItem } from "../engine/packet.ts";
@@ -6,7 +6,7 @@ import { db } from "../server/db.ts";
 import { saveFile } from "../server/files.ts";
 import type { Scoped } from "../server/scoped.ts";
 import { today } from "../server/zone.ts";
-import { openBook, saveProfile } from "./book.ts";
+import { entryRows, openBook, saveProfile } from "./book.ts";
 import { store } from "./reports.ts";
 
 type Goods = [origin: string, what: string, value: number, duties: [string, number][]];
@@ -56,6 +56,24 @@ export function sampleRows(day: Day): string[][] {
 const csv = (rows: string[][]) => `${rows.map((r) => r.map((c) => (/[",]/.test(c) ? `"${c}"` : c)).join(",")).join("\r\n")}\r\n`;
 export const sampleCsv = (day: Day) => csv(sampleRows(day));
 
+/** Customs must close an entry within a year, unless it extends it. These entries were closed after more than that. */
+const wasExtended = (r: string[]) => r[12] === "Liquidated" && r[13] > addYears(r[1], 1);
+export type OlderReport = { ago: number; name: string; rows: string[][] };
+/**
+ * The reports loaded before the full one. The last of them has the two claimed entries as they stood then: not liquidated.
+ * As the sample gets older, more entries were closed after their year. Each is shown as extended in a report from before the day it closed.
+ */
+export function olderReports(day: Day): OlderReport[] {
+  const [head, ...rows] = sampleRows(day), claimed = [...new Set(rows.map((r) => r[0]))].slice(-2);
+  const then = (r: string[]) => [...r.slice(0, 12), wasExtended(r) ? "Extended" : "Unliquidated", ""];
+  const open = (r: string[], ago: number) => r[13] > addDays(day, -ago);
+  const recent = rows.filter((r) => claimed.includes(r[0]) || (wasExtended(r) && open(r, 106))), before = rows.filter((r) => wasExtended(r) && !open(r, 106));
+  return [
+    ...(before.length ? [{ ago: 300, name: "es003-extended-entries.csv", rows: [head, ...before.map(then)] }] : []),
+    { ago: 106, name: recent.every((r) => claimed.includes(r[0])) ? "es003-first-two-entries.csv" : "es003-open-entries.csv", rows: [head, ...recent.map(then)] },
+  ];
+}
+
 /**
  * Fills a sample workspace. Used by "try it with sample data" and by `npm run seed`. Every name and number is made up.
  * The story: two entries were filed 104 days ago. One is paid, one is late. A new report came in two days ago, and the next pack is ready to send.
@@ -79,14 +97,15 @@ export async function seedSample({ id, data }: { id: string; data: Scoped }) {
   };
 
   const rows = sampleRows(day), numbers = [...new Set(rows.slice(1).map((r) => r[0]))], [late, paid] = numbers.slice(-2);
-  // The older report has the two entries as they stood then: not liquidated.
-  await load([rows[0], ...rows.slice(1).filter((r) => r[0] === late || r[0] === paid).map((r) => [...r.slice(0, 12), "Unliquidated", ""])], 106, "es003-first-two-entries.csv");
+  for (const r of olderReports(day)) await load(r.rows, r.ago, r.name);
   saveProfile(data, profile);
-  pack(104, "First two refund claims", () => true);
+  pack(104, "First two refund claims", (i) => [late, paid].includes(i.entry.number));
   data.insert("claim", { entry: late, route: "refund", state: "accepted", claim_on: ago(104), reference: "SAMPLE-1", by_name: who });
   said(104, "15:10", "claim.accepted", showEntry(late));
   data.insert("claim", { entry: paid, route: "refund", state: "paid", claim_on: ago(20), reference: "SAMPLE-1", paid: 152_113, by_name: who });
   said(20, "16:30", "claim.paid", showEntry(paid));
   await load(rows, 2, "es003-all-entries.csv");
+  const extended = new Set(rows.slice(1).filter(wasExtended).map((r) => r[0]));
+  for (const e of entryRows(data)) if (extended.has(e.number)) data.update("entry", e.id, { note: "Customs extended this entry before it closed it." });
   pack(1, "Refund claims to send now", (i) => !!i.finding.actBy);
 }
