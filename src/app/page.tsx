@@ -6,22 +6,16 @@ import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
 import { publicDay, rules } from "@/product/book";
 import { harbour } from "@/product/harbour";
+import { inWords, lookFor } from "@/product/look-for";
 import { Pile } from "@/product/piles";
 import { sampleRows } from "@/product/seed";
 import { SiteFoot, SiteHead } from "@/product/shell";
 import { SlipRow } from "@/product/view";
 
 export const revalidate = 3600;
-const form: { hts: string; law: string; back: string; stamp: string; tone?: string }[] = [
-  { hts: "9903.01 and 9903.02", law: "Emergency tariffs, struck down", back: `Not liquidated, or liquidated in the last ${rules.capeDays} days: your broker can file today. You get the file customs asks for.`, stamp: "File now" },
-  { hts: "The same, on old entries", law: "Emergency tariffs, liquidated long ago", back: "A court order of December 18, 2026 opens these to importers who never sued. Customs has until about March 2027 to be ready, and the government may appeal.", stamp: "Get ready" },
-  { hts: "9903.88", law: "China tariffs", back: "178 exclusions are in force through January 9, 2027. We check your tariff numbers against all of them and show you the official wording.", stamp: "Check", tone: "ink" },
-  { hts: "No trade agreement code", law: "Goods from Mexico, Canada, Korea and others", back: "The lower rate can often be claimed up to a year after import, when your supplier can prove the origin.", stamp: "Ask", tone: "ink" },
-  { hts: "Goods you sent out again", law: "Drawback", back: "Up to 99 percent of some duties can come back for five years. We work out how much is worth asking about.", stamp: "Ask", tone: "ink" },
-];
 
 export default function Home() {
-  const day = publicDay();
+  const day = publicDay(), form = lookFor(day, rules), kinds = inWords(form.length);
   const { entries } = importRows(sampleRows(day), { asOf: day });
   const { findings } = buildLedger({ entries, profile: { importers: ["12-3456789"], corporation: true, bankReady: "yes", ownLawsuit: false, exported: {} }, facts: {}, claims: [] }, day, rules);
   const pick = [findings.find((f) => f.route === "refund-now" && f.deadline), findings.find((f) => f.route === "refund-old"), findings.find((f) => f.route === "agreement"), findings.find((f) => f.route === "refund-now" && !f.deadline)].filter((f) => !!f).sort((a, b) => (a.actBy ?? "9").localeCompare(b.actBy ?? "9"));
@@ -43,7 +37,7 @@ export default function Home() {
         </div></section>
 
         <section className="lookfor"><div className="wrap">
-          <div className="intro"><h2>What to look for on your entry summary</h2><p>Five kinds of duty can come back, each by its own route. Dutyback checks every line for all of them.</p></div>
+          <div className="intro"><h2>What to look for on your entry summary</h2><p>{kinds[0].toUpperCase() + kinds.slice(1)} kinds of duty can come back, each by its own route. Dutyback checks every line for all of them.</p></div>
           <dl className="form7501">{form.map((r) => (
             <div key={r.hts}><dt><b>{r.hts}</b><span>{r.law}</span></dt><dd>{r.back}</dd><dd className={`stamp ${r.tone ?? ""}`}><span>{r.stamp}</span></dd></div>))}
           </dl>

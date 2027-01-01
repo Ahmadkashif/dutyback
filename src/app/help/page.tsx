@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { rules } from "@/product/book";
 import { Site } from "@/product/shell";
 
 export const metadata: Metadata = { title: "Help", description: "How to get your ES-003 entry report from ACE or your broker, what liquidation means, and what to do when customs rejects an entry." };
@@ -13,7 +14,7 @@ export default function Page() {
       <p>If you have your own ACE portal account, open Reports, search for ES-003 and add the same fields. The liquidation fields are not in the report until you add them, and without them nobody can tell which entries can be claimed today. Menu names can change, so ask your broker if you can't find it.</p>
       <p>Want to look first? <a href="/sample-report" download>Download a made-up report</a> and load that.</p>
       <h2 id="liquidation">What is liquidation?</h2>
-      <p>It is the day customs closes the books on an entry, often about ten months after the goods came in. Most deadlines count from it. For the first 80 days the quick refund route is open. For 180 days you can protest.</p>
+      <p>It is the day customs closes the books on an entry, often about ten months after the goods came in. Most deadlines count from it. For the first {rules.capeDays} days the quick refund route is open. For {rules.protestDays} days you can protest.</p>
       <h2>I used a courier such as UPS, FedEx or DHL. Can I claim?</h2>
       <p>Look at who the importer of record is on the entry. If it is the courier, only they can claim, and you have to ask them for your share. Type your own importer number under "Your details" and we mark those entries.</p>
       <h2>Is this the same as CAPE?</h2>

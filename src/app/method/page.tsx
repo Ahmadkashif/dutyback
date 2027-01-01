@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { longDay } from "@/engine/format";
 import { exclusions, facts } from "@/engine/rules";
+import { publicDay } from "@/product/book";
+import { rulesExclusions } from "@/product/look-for";
 import { Site } from "@/product/shell";
 
 export const metadata: Metadata = { title: "The rules we use", description: "Every rule and deadline Dutyback uses, with its source, the day we checked it, and which ones still need your broker to confirm." };
@@ -11,6 +13,8 @@ const groups: [string, string[]][] = [
   ["Other ways back", ["fta_years", "fta_countries", "drawback_years", "drawback_share", "drawback_no232", "s122_window", "s122_case"]],
   ["Interest", ["interest_law", "deposit_days", "interest_rates"]],
 ];
+/** Built again every hour, so the words change when a day has passed. */
+export const revalidate = 3600;
 export default function Page() {
   const by = new Map(facts.map((f) => [f.id, f]));
   return (
@@ -32,7 +36,7 @@ export default function Page() {
         <p>We chose these cases, and many are awkward on purpose. So this tests that the rules are applied correctly. It is not a success rate at customs. Real entry data is private, and we have none.</p></section>
       {groups.map(([name, ids]) => (
         <section key={name}><h2>{name}</h2><dl className="routes">{ids.map((id) => { const f = by.get(id)!; return <div key={id}><dt>{f.label}</dt><dd>{f.text}<br /><span className="quiet">Source: <a href={f.source.url}>{f.source.title}</a>. Checked {longDay(f.checked)}.</span>{f.kind === "second-hand" && <><br /><b>Second-hand. Ask your broker to confirm.</b></>}</dd></div>; })}</dl></section>))}
-      <section><h2>China tariff exclusions</h2><p>All {exclusions.items.length} exclusions in force through {longDay(exclusions.headings["9903.88.69"].through)}, taken from the official notices on {longDay(exclusions.checked)}.</p><ul>{exclusions.sources.map((s) => <li key={s.url}><a href={s.url}>{s.title}</a></li>)}</ul></section>
+      <section><h2>China tariff exclusions</h2><p>{rulesExclusions(publicDay())}</p><ul>{exclusions.sources.map((s) => <li key={s.url}><a href={s.url}>{s.title}</a></li>)}</ul></section>
     </Site>
   );
 }
