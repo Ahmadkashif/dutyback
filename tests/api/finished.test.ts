@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
+import { today } from "@/product/book";
 import { askOwner } from "@/product/finished";
 import { db } from "@/server/db";
 import { claimId, firstKey, newEntry, report, reportForm } from "./entry";
 import { join, type Person, signUp } from "./helpers";
 
-const today = () => new Date().toISOString().slice(0, 10);
 const answer = (p: Person, key: string, state: string) => p.ok("POST", "/api/claims", { keys: [key], state, on: today(), reference: "", reason: "", ...(state === "paid" ? { paid: 200_000 } : {}) });
 const entry = (p: Person) => db().prepare("select id, number from entry where workspace_id = ?").get(p.ws) as { id: string; number: string };
 const lines = (p: Person, action: string) => db().prepare("select user_name, subject from audit where workspace_id = ? and action = ?").all(p.ws, action) as { user_name: string; subject: string }[];
