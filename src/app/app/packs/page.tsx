@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Papers" };
 export default async function Page() {
   const ws = await pageWorkspace();
   const packs = ws.data.list<PackRow>("pack", { desc: true, limit: 200 });
-  const book = openBook(ws.data), live = new Map(book.findings.map((f) => [f.key, f]));
+  const book = openBook(ws), live = new Map(book.findings.map((f) => [f.key, f]));
   return (
     <>
       <h1>Papers</h1>

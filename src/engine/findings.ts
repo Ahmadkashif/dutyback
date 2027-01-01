@@ -6,7 +6,8 @@ import { exclusions, type Rules } from "./rules.ts";
 import type { Claim, Entry, EntryFacts, Finding, Profile, Route, Standing } from "./types.ts";
 
 type Given = Partial<Finding> & Pick<Finding, "standing" | "title" | "next" | "amount" | "rules">;
-export type Context = { today: Day; rules: Rules; profile: Profile; facts?: EntryFacts; claims?: Claim[] };
+/** Deadlines count from `today`. `here` is the day for the person who uses it, for interest and for days since a claim. It is the same as `today` unless it is given. */
+export type Context = { today: Day; here?: Day; rules: Rules; profile: Profile; facts?: EntryFacts; claims?: Claim[] };
 
 const importerKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^0+/, "");
 export const isMine = (importer: string | null, profile: Profile) => !profile.importers.length || !importer || profile.importers.some((i) => importerKey(i) === importerKey(importer));
@@ -42,14 +43,14 @@ export function correctionDeadline(e: Entry, today: Day, rules: Rules): { route:
 
 /** Everything one entry may be owed, with the last day for each. */
 export function findingsFor(e: Entry, ctx: Context): Finding[] {
-  const { today, rules, profile } = ctx;
+  const { today, rules, profile } = ctx, here = ctx.here ?? today;
   const facts = ctx.facts ?? {};
   const out: Finding[] = [];
   const liq = liquidationToday(e, today, rules);
   const duty = dutyByAuthority(e, rules);
   const lines = linesOf(e);
   const paidOn = e.paidDate ?? (e.entryDate ? addWorkingDays(e.entryDate, rules.depositDays) : null);
-  const interestOn = (cents: number, from = paidOn) => (from ? interest(cents, from, today, profile.corporation, rules) : 0);
+  const interestOn = (cents: number, from = paidOn) => (from ? interest(cents, from, here, profile.corporation, rules) : 0);
   const claimOf = (route: Route) => ctx.claims?.filter((c) => c.route === (route.startsWith("refund") ? "refund" : route)).at(-1);
 
   const add = (route: Route, g: Given, tag = "") => {
@@ -193,8 +194,8 @@ export const refusals: { match: RegExp; says: string; next: string }[] = [
 ];
 export const refusalNext = (reason: string | null | undefined) => refusals.find((r) => r.match.test(reason ?? ""))?.next ?? "Ask the broker that filed the entry what customs needs, then file again.";
 
-function applyClaim(f: Finding, c: Claim, { today, rules }: Context) {
-  const days = daysBetween(c.on, today);
+function applyClaim(f: Finding, c: Claim, { today, here = today, rules }: Context) {
+  const days = daysBetween(c.on, here);
   if (c.state === "dismissed") Object.assign(f, { standing: "closed", next: c.reason ? `You closed this: ${c.reason}` : "You closed this.", deadline: null, actBy: null });
   if (c.state === "rejected") Object.assign(f, { standing: "rejected", title: `Rejected: ${c.reason || "no reason recorded"}`, next: refusalNext(c.reason) });
   if (c.state === "filed" || c.state === "accepted") {

@@ -20,6 +20,9 @@ export default function Page() {
       <section><h2>How an entry is sorted</h2>
         <p>First, each tariff number is matched to the law behind it. Numbers starting 9903.01 and 9903.02 are the emergency tariffs. Then the liquidation date decides the route. Then we look for blocks: an open protest, a drawback claim, a type of entry the refund tool refuses, or another company as importer.</p>
         <p>Duty you paid under the emergency tariffs is added up as owed. Exclusions, trade agreements, drawback and the 2026 surcharge depend on facts we can't see, so they are shown as "up to" and kept out of that total.</p></section>
+      <section><h2>Which day we count from</h2>
+        <p>The rules below count in days. We found none that says in which time zone the last day ends. So we use the stricter day: the later of today in your workspace and today in New York. The app may show a day too few, but never a day too many.</p>
+        <p>The dates you put on letters, packs and claims go by your own day.</p></section>
       <section><h2>How we tested it</h2>
         <p>We wrote 40 made-up entries and worked out each answer by hand from the rules below. For each one we asked how much emergency duty can be filed for today.</p>
         <table><thead><tr><th scope="col">Way of sorting</th><th scope="col">Right to the cent</th><th scope="col">Total it says you can file for</th></tr></thead><tbody>

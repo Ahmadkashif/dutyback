@@ -5,7 +5,8 @@ import { inFile, type PackItem } from "../engine/packet.ts";
 import { db } from "../server/db.ts";
 import { saveFile } from "../server/files.ts";
 import type { Scoped } from "../server/scoped.ts";
-import { openBook, saveProfile, today } from "./book.ts";
+import { today } from "../server/zone.ts";
+import { openBook, saveProfile } from "./book.ts";
 import { store } from "./reports.ts";
 
 type Goods = [origin: string, what: string, value: number, duties: [string, number][]];
@@ -55,7 +56,7 @@ export const sampleCsv = (day: Day) => csv(sampleRows(day));
  * The story: two entries were filed 104 days ago. One is paid, one is late. A new report came in two days ago, and the next pack is ready to send.
  */
 export async function seedSample({ id, data }: { id: string; data: Scoped }) {
-  const day = today(), who = "Sample Owner", ago = (n: number) => addDays(day, -n), at = (n: number, time: string) => `${ago(n)}T${time}:00.000Z`;
+  const day = today({ id }), who = "Sample Owner", ago = (n: number) => addDays(day, -n), at = (n: number, time: string) => `${ago(n)}T${time}:00.000Z`;
   const ws = { id, data, userName: who }, profile = { importers: ["12-3456789"], corporation: true, bankReady: "unknown" as const, ownLawsuit: false, exported: {} };
   const said = (n: number, time: string, action: string, subject: string, after?: unknown) =>
     db().prepare("insert into audit (workspace_id, user_id, user_name, action, subject, before, after, at) values (?, null, ?, ?, ?, null, ?, ?)").run(id, who, action, subject, after === undefined ? null : JSON.stringify(after), at(n, time));
@@ -67,7 +68,7 @@ export async function seedSample({ id, data }: { id: string; data: Scoped }) {
   };
   /** Freezes what the ledger said on that day, as "Prepare papers" does. */
   const pack = (n: number, title: string, pick: (i: PackItem) => boolean) => {
-    const items = openBook(data, ago(n)).items.filter((i) => inFile(i) && pick(i));
+    const items = openBook({ id, data }, ago(n)).items.filter((i) => inFile(i) && pick(i));
     data.insert("pack", { title, approved_by: who, made_on: ago(n), items: JSON.stringify(items), created_at: at(n, "14:40") });
     said(n, "14:40", "pack.approved", title, { approvedBy: who, items: items.length, refundFile: items.length });
   };

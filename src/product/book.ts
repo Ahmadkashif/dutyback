@@ -4,6 +4,8 @@ import type { PackItem } from "../engine/packet.ts";
 import { readRules } from "../engine/rules.ts";
 import type { Claim, Entry, Finding, Liquidation, Profile } from "../engine/types.ts";
 import type { Scoped } from "../server/scoped.ts";
+import { DEFAULT_ZONE, today } from "../server/zone.ts";
+import { countFrom } from "./count-day.ts";
 
 export type EntryRow = {
   id: string; created_at: string; updated_at: string; number: string; importer: string | null; type: string | null; entry_date: string | null; paid_date: string | null; liquidation: Liquidation;
@@ -15,8 +17,8 @@ export type PackRow = { id: string; created_at: string; title: string; approved_
 type ProfileRow = { id: string; importers: string; corporation: number; bank_ready: Profile["bankReady"]; own_lawsuit: number; exported: string };
 const all = { limit: 1_000_000 };
 
-/** Today where customs' offices are. */
-export const today = (now = new Date()): Day => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+/** The day for the made-up entries on our public pages, which belong to no workspace. Everything else uses `today(ws)`. */
+export const publicDay = (): Day => new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const rules = readRules();
 
 export const toEntry = (r: EntryRow): Entry => ({
@@ -39,16 +41,19 @@ export function saveProfile(data: Scoped, p: Profile) {
 export const toClaim = (c: ClaimRow): Claim => ({ entry: c.entry, route: c.route, state: c.state, on: c.claim_on, reference: c.reference, reason: c.reason, paid: c.paid });
 export const entryRows = (data: Scoped) => data.list<EntryRow>("entry", { order: "number", ...all });
 
-export function openBook(data: Scoped, day = today()) {
+/** With `past`, the book as it stood at the start of that day. `count` is the day that deadlines count from, and `today` the day for the person. */
+export function openBook(ws: { id: string; data: Scoped }, past?: Day) {
+  const count = past ?? countFrom(ws), day = past ?? today(ws);
+  const { data } = ws;
   const rows = entryRows(data);
   const entries = rows.map(toEntry);
   const ids = new Map(rows.map((r) => [r.number, r.id]));
   const facts = Object.fromEntries(rows.map((r) => [r.number, { openProtest: !!r.open_protest, onDrawback: !!r.on_drawback }]));
   const claims = data.list<ClaimRow>("claim", all).map(toClaim);
   const profile = readProfile(data);
-  const ledger = buildLedger({ entries, profile, facts, claims }, day, rules);
+  const ledger = buildLedger({ entries, profile, facts, claims }, count, rules, day);
   const byNumber = new Map(entries.map((e) => [e.number, e]));
   const item = (finding: Finding): PackItem => ({ finding, entry: byNumber.get(finding.entry)! });
-  return { ...ledger, entries, ids, profile, today: day, item, items: ledger.findings.map(item) };
+  return { ...ledger, entries, ids, profile, today: day, count, item, items: ledger.findings.map(item) };
 }
 export type OpenBook = ReturnType<typeof openBook>;

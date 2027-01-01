@@ -4,7 +4,7 @@ import { Do } from "@/client/account-forms";
 import { HarbourHero } from "@/client/harbour";
 import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
-import { rules, today } from "@/product/book";
+import { publicDay, rules } from "@/product/book";
 import { harbour } from "@/product/harbour";
 import { Pile } from "@/product/piles";
 import { sampleRows } from "@/product/seed";
@@ -21,7 +21,7 @@ const form: { hts: string; law: string; back: string; stamp: string; tone?: stri
 ];
 
 export default function Home() {
-  const day = today();
+  const day = publicDay();
   const { entries } = importRows(sampleRows(day), { asOf: day });
   const { findings } = buildLedger({ entries, profile: { importers: ["12-3456789"], corporation: true, bankReady: "yes", ownLawsuit: false, exported: {} }, facts: {}, claims: [] }, day, rules);
   const pick = [findings.find((f) => f.route === "refund-now" && f.deadline), findings.find((f) => f.route === "refund-old"), findings.find((f) => f.route === "agreement"), findings.find((f) => f.route === "refund-now" && !f.deadline)].filter((f) => !!f).sort((a, b) => (a.actBy ?? "9").localeCompare(b.actBy ?? "9"));

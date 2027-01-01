@@ -3,7 +3,7 @@
 Dutyback, first version. Checked December 31, 2026. Port 5234.
 
 ## Tests
-- Unit and API: 182 passed, 11 files, also from a clean copy with `npm ci`.
+- Unit and API: 202 passed, 16 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -45,6 +45,7 @@ Also second-hand, not in that file:
 - That the exclusion heading 9903.88.69 covers each listed tariff number the way we match it. We match on the tariff number and list, and always ask a person to compare the wording.
 
 ## Not proven
+- In which time zone a customs deadline ends. None of our rules or their notes says it. So days left, and whether a deadline has passed, count from the later of today in the workspace and today in New York (`src/product/count-day.ts`). A user in Los Angeles sees a deadline close at 9 pm on its last day. Dates on letters, packs and claims go by the workspace's day. The page "The rules we use" says this too.
 - The refund file has never been loaded into ACE, and no real report has been read.
 - Stripe: the code follows the shared kit and its tests use a stand-in. No real payment was made.
 - Mail: messages go to the outbox. No mail server was tried.
