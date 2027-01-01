@@ -32,6 +32,8 @@ export const readRules = () => ({
   drawbackYears: v<number>("drawback_years"),
   drawbackShare: v<number>("drawback_share"),
   s122: v<{ from: string; through: string }>("s122_window"),
+  forcedCodes: v<{ from: string; through: string; economies: number }>("forced_codes"),
+  forcedUsmca: v<Record<string, string>>("forced_usmca"),
   depositDays: v<number>("deposit_days"),
   rates: v<{ corporation: [string, number][]; other: [string, number][] }>("interest_rates"),
   ratesThrough: fact("interest_rates").good_through!,

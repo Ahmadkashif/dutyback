@@ -3,7 +3,7 @@
 Dutyback, first version. Checked January 1, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 231 passed, 17 files.
+- Unit and API: 243 passed, 18 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -12,7 +12,7 @@ Dutyback, first version. Checked January 1, 2027. Port 5234.
 |---|---|---|---|
 | 1 | Sign-up to refund file without help | Met | `tests/e2e/journey.spec.ts`, laptop and phone |
 | 2 | Columns found or matched by hand, bad rows listed | Met on made-up reports | `tests/unit/engine/import.test.ts`, browser test with odd columns. Not tried on a real report |
-| 3 | 40 hand-worked cases right, comparison published | Met | `npm run eval`, `tests/unit/engine/eval.test.ts` |
+| 3 | 42 hand-worked cases right, comparison published | Met | `npm run eval`, `tests/unit/engine/eval.test.ts` |
 | 4 | Rule, source and check date on each date | Met | Entry page, "The rules we use", letter |
 | 5 | Refund file holds only ticked, claimable, checked numbers | Met | `tests/api/refunds.test.ts`, browser test. Never loaded into ACE |
 | 6 | Paid money and possible money kept apart | Met | `tests/unit/engine/findings.test.ts` |
@@ -47,9 +47,19 @@ Also second-hand, not in that file:
 ## China tariff exclusions
 All 178 end on January 9, 2027. On January 1, 2027 we looked for a longer date and found none. We read the newest notice on govinfo.gov (91 FR 72610, November 10, 2026) and searched the Federal Register for later ones, including what is due to be printed on January 4. The last four extensions were printed from one to five days after the old end date, so look again every few days until January 15. README says what to change.
 
-Until someone changes the file, the home page and "The rules we use" say from January 10 that the exclusions ended. Goods entered from January 10 get no exclusion finding. Goods entered before keep theirs. `tests/unit/engine/words.test.ts` checks this.
+Until someone changes the file, the home page and "The rules we use" say from January 10 that the last exclusions ended by the notices we have read, and that an extension can be printed a few days late. Once `checked` in `rules/exclusions.json` is a day after the end, they say plainly that the exclusions ended. Goods entered from January 10 get no exclusion finding. Goods entered before keep theirs. `tests/unit/engine/words.test.ts` checks this.
+
+## Forced-labor tariffs of July 24, 2026
+They have their own group: 9903.05.20 to 9903.05.84, read in the notice (91 FR 47318) on January 1, 2027. The numbers below 9903.05.20 are the Brazil tariffs of July 2026 (91 FR 45516), and 9903.05.85 to 9903.06.21 are exemptions. Both show as "Other special tariff".
+
+This duty is in no refund sum:
+- Drawback: customs wrote on August 18, 2026 that it can be claimed back (CSMS 69567203). We show that as a note beside a drawback item.
+- USMCA: goods that enter free under USMCA don't pay it. Whether a claim made after import brings it back is not in the notice or in customs' guidance (CSMS 69326983). We show it as a question for the broker.
+
+When an entry has no other duty to claim, the same words are on its page. They are not in the ledger list or the letter.
 
 ## Not proven
+- Whether ACE limits the time that one ES-003 report can cover. We found no official limit, and one guide uses more than a year. Help says to load the report in parts if it is too big to run.
 - In which time zone a customs deadline ends. None of our rules or their notes says it. So days left, and whether a deadline has passed, count from the later of today in the workspace and today in New York (`src/product/count-day.ts`). A user in Los Angeles sees a deadline close at 9 pm on its last day. Dates on letters, packs and claims go by the workspace's day. The page "The rules we use" says this too.
 - The refund file has never been loaded into ACE, and no real report has been read.
 - Stripe: the code follows the shared kit and its tests use a stand-in. No real payment was made.

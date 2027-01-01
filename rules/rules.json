@@ -1,5 +1,5 @@
 {
- "about": "Every rule dutyback uses. Edit a value here, change its checked date, and restart. 'official' means we opened the court, statute or Federal Register page. 'second-hand' means we know it only through another site, because customs' own site refused our automated request.",
+ "about": "Every rule dutyback uses. Edit a value here, change its checked date, and restart. 'official' means we opened the court, statute or Federal Register page, or a message customs sent out itself. 'second-hand' means we know it only through another site, because customs' own site refused our automated request.",
  "facts": [
   {
    "id": "scotus",
@@ -455,6 +455,61 @@
     "url": "https://www.cit.uscourts.gov/sites/cit/files/26-47.pdf"
    },
    "checked": "2026-12-31"
+  },
+  {
+   "id": "forced_codes",
+   "kind": "official",
+   "label": "Tariff numbers of the forced-labor tariffs",
+   "value": {
+    "from": "9903.05.20",
+    "through": "9903.05.84",
+    "economies": 60
+   },
+   "text": "The trade office puts these on goods from 60 economies, China included, because it found that they fail to ban goods made with forced labor or to enforce a ban. The rate is 10 or 12.5 percent. For the European Union, Japan, South Korea, Switzerland and Taiwan the ordinary duty counts toward it. The numbers after them, 9903.05.85 to 9903.06.21, are exemptions.",
+   "source": {
+    "title": "USTR notice of July 28, 2026, Federal Register (91 FR 47318)",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "forced_from",
+   "kind": "official",
+   "label": "First day of the forced-labor tariffs",
+   "value": "2026-07-24",
+   "text": "Goods entered from July 24, 2026. Goods already on a ship by then did not pay if they were entered before July 28.",
+   "source": {
+    "title": "USTR notice of July 28, 2026, Federal Register (91 FR 47318)",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "forced_usmca",
+   "kind": "official",
+   "label": "USMCA goods don't pay the forced-labor tariffs",
+   "value": {
+    "CA": "9903.05.29",
+    "MX": "9903.05.55"
+   },
+   "text": "Goods of Canada and Mexico that enter free of duty under USMCA are exempt. The notice does not say whether a claim made after import brings the tariff back. Ask your broker.",
+   "source": {
+    "title": "USTR notice of July 28, 2026, Federal Register (91 FR 47318)",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "forced_drawback",
+   "kind": "official",
+   "label": "Customs says drawback covers the forced-labor tariffs",
+   "value": "2026-08-18",
+   "text": "Customs wrote on August 18, 2026 that 9903.05.20 to 9903.05.84 can be claimed back as drawback. It corrected a message of four days before that said the opposite. We leave this duty out of our sums, so ask a drawback broker.",
+   "source": {
+    "title": "Customs message CSMS 69567203, August 18, 2026",
+    "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/42582e3"
+   },
+   "checked": "2027-01-01"
   },
   {
    "id": "deposit_days",

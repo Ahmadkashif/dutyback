@@ -6,7 +6,7 @@ import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
 import { publicDay, rules } from "@/product/book";
 import { harbour } from "@/product/harbour";
-import { inWords, lookFor } from "@/product/look-for";
+import { kindsLine, lookFor } from "@/product/look-for";
 import { Pile } from "@/product/piles";
 import { sampleRows } from "@/product/seed";
 import { SiteFoot, SiteHead } from "@/product/shell";
@@ -15,7 +15,7 @@ import { SlipRow } from "@/product/view";
 export const revalidate = 3600;
 
 export default function Home() {
-  const day = publicDay(), form = lookFor(day, rules), kinds = inWords(form.length);
+  const day = publicDay(), form = lookFor(day, rules);
   const { entries } = importRows(sampleRows(day), { asOf: day });
   const { findings } = buildLedger({ entries, profile: { importers: ["12-3456789"], corporation: true, bankReady: "yes", ownLawsuit: false, exported: {} }, facts: {}, claims: [] }, day, rules);
   const pick = [findings.find((f) => f.route === "refund-now" && f.deadline), findings.find((f) => f.route === "refund-old"), findings.find((f) => f.route === "agreement"), findings.find((f) => f.route === "refund-now" && !f.deadline)].filter((f) => !!f).sort((a, b) => (a.actBy ?? "9").localeCompare(b.actBy ?? "9"));
@@ -37,7 +37,7 @@ export default function Home() {
         </div></section>
 
         <section className="lookfor"><div className="wrap">
-          <div className="intro"><h2>What to look for on your entry summary</h2><p>{kinds[0].toUpperCase() + kinds.slice(1)} kinds of duty can come back, each by its own route. Dutyback checks every line for all of them.</p></div>
+          <div className="intro"><h2>What to look for on your entry summary</h2><p>{kindsLine(form)} Dutyback checks every line for all of them.</p></div>
           <dl className="form7501">{form.map((r) => (
             <div key={r.hts}><dt><b>{r.hts}</b><span>{r.law}</span></dt><dd>{r.back}</dd><dd className={`stamp ${r.tone ?? ""}`}><span>{r.stamp}</span></dd></div>))}
           </dl>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { longDay } from "@/engine/format";
 import { rules } from "@/product/book";
 import { Site } from "@/product/shell";
 
@@ -10,7 +11,8 @@ export default function Page() {
       <h1>Help</h1>
       <h2 id="report">How do I get the entry report?</h2>
       <p>The easy way is to ask the broker who clears your goods. You can send this:</p>
-      <blockquote className="note" style={{ margin: 0, maxWidth: "46rem" }}><p>Please send us the ACE report ES-003, Entry Summary Line Tariff Details, for all our entries from February 1, 2025 to February 28, 2026, as Excel or CSV. Please add these fields: Importer Number, Entry Type, Country of Origin, Liquidation Status and Liquidation Date.</p></blockquote>
+      <blockquote className="note" style={{ margin: 0, maxWidth: "46rem" }}><p>Please send us the ACE report ES-003, Entry Summary Line Tariff Details, for all our entries from February 1, 2025 up to today, as Excel or CSV. Please add these fields: Importer Number, Entry Type, Country of Origin, Liquidation Status and Liquidation Date.</p></blockquote>
+      <p>Both parts of that time matter. Entries up to {longDay(rules.ieepaTo)} can have the emergency tariffs. Later entries can have other duty to check, such as the 2026 surcharge, a China tariff exclusion or a late trade agreement claim. If the report is too big to run at once, ask for it in parts and load them one after the other. An entry that is in two parts is counted once.</p>
       <p>If you have your own ACE portal account, open Reports, search for ES-003 and add the same fields. The liquidation fields are not in the report until you add them, and without them nobody can tell which entries can be claimed today. Menu names can change, so ask your broker if you can't find it.</p>
       <p>Want to look first? <a href="/sample-report" download>Download a made-up report</a> and load that.</p>
       <h2 id="liquidation">What is liquidation?</h2>

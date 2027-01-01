@@ -27,7 +27,7 @@ export type Entry = {
   asOf: Day;
 };
 
-export type Authority = "emergency" | "surcharge" | "china" | "metals" | "other-special" | "ordinary";
+export type Authority = "emergency" | "surcharge" | "china" | "forced-labor" | "metals" | "other-special" | "ordinary";
 
 export type Route = "refund-now" | "refund-old" | "refund-own-case" | "refund-check" | "correct" | "protest" | "exclusion" | "agreement" | "drawback" | "surcharge";
 /** act: file it. decide: a person must choose. check: something is missing or unproven. wait: nothing to do yet. filed, paid and late describe a claim you recorded. */

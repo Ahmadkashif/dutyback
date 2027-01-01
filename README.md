@@ -32,15 +32,15 @@ npm run eval                   # the comparison below
 ```
 
 ## Does the sorting work?
-We wrote 40 made-up entries and worked out each answer by hand from the rules before running the program (`eval/cases.ts`). The question: how much emergency duty can be filed for today?
+We wrote 42 made-up entries and worked out each answer by hand from the rules before running the program (`eval/cases.ts`). The question: how much emergency duty can be filed for today?
 
 | Way of sorting | Right to the cent | Total it says you can file for |
 |---|---|---|
-| Dutyback | 40 of 40 | $8,105 (the true total) |
-| Spreadsheet: add up every 9903.01 and 9903.02 row | 25 of 40 | $19,194 |
-| Careful spreadsheet: the same, only open entries or liquidated within 80 days | 32 of 40 | $10,174 |
+| Dutyback | 42 of 42 | $8,105 (the true total) |
+| Spreadsheet: add up every 9903.01 and 9903.02 row | 27 of 42 | $19,194 |
+| Careful spreadsheet: the same, only open entries or liquidated within 80 days | 34 of 42 | $10,174 |
 
-Dutyback also gets every route, last day and amount right in all 40. Read this with care: the person who wrote the cases also wrote the program, and many cases are awkward on purpose. It shows that the rules are applied as written. It doesn't show how often customs pays. No real entry data is public, and none was used.
+Dutyback also gets every route, last day and amount right in all 42. Read this with care: the person who wrote the cases also wrote the program, and many cases are awkward on purpose. It shows that the rules are applied as written. It doesn't show how often customs pays. No real entry data is public, and none was used.
 
 ## Changing a rule or a court date
 Each date and limit is one record in `rules/rules.json`, with its source link and the day it was checked. The site shows them on "The rules we use". Change the record, set `checked` to today, run `npm test`, then build and restart.
@@ -52,7 +52,7 @@ Each date and limit is one record in `rules/rules.json`, with its source link an
 | The court moves a date | `class_program_by`, `class_ready_by` |
 | A court settles when the two years to sue begin | `sue_years`, text |
 | New quarterly interest rates | `interest_rates` |
-| China tariff exclusions are extended | `rules/exclusions.json`: `through`, `checked` and the newest source. If they just end, change nothing. The pages say so by themselves from the next day |
+| China tariff exclusions are extended | `rules/exclusions.json`: `through`, `checked` and the newest source. From the day after the end, the pages say that an extension can be printed late. If you look again after the end and find none, set `checked` to that day. Then the pages say plainly that they ended |
 
 `kind` is `official` when we read the official page, and `second-hand` when we could only read someone else's account of it. Change it to `official` after a person has checked it.
 
@@ -64,7 +64,7 @@ Each date and limit is one record in `rules/rules.json`, with its source link an
 | `src/server` | Accounts, workspaces, plans, mail, files |
 | `rules` | Dated facts and exclusions |
 | `migrations` | Database changes, run on start |
-| `eval` | The 40 cases |
+| `eval` | The 42 cases |
 | `brand` | Logo and colours |
 
 ## Backup and restore

@@ -21,7 +21,7 @@
 ## Acceptance criteria
 1. A stranger can go from sign-up to a refund file and letter with a report, without help.
 2. ES-003 columns are found by name. Unknown columns can be matched by hand. Unreadable rows are listed with a reason, and never dropped silently.
-3. Every entry gets the right route, last day and amount in 40 hand-worked cases, and a comparison with the spreadsheet way is published.
+3. Every entry gets the right route, last day and amount in 42 hand-worked cases, and a comparison with the spreadsheet way is published.
 4. Every date shows its rule, source link and check date. Second-hand rules say so.
 5. Only entries the refund tool accepts today, and that a named person ticked, go in the refund file. It holds 11-character entry numbers under one heading, with check digits verified.
 6. Money clearly paid and money that only might come back are never added together.

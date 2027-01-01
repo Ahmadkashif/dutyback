@@ -4,7 +4,7 @@ import { Do } from "@/client/account-forms";
 import { EntryForm } from "@/client/entry-form";
 import { RecordForm } from "@/client/ledger";
 import { authority, authorityName, dots, linesOf } from "@/engine/classify";
-import { exclusionsFor, findingsFor } from "@/engine/findings";
+import { exclusionsFor, findingsFor, questionsOn } from "@/engine/findings";
 import { count, longDay, money, showEntry } from "@/engine/format";
 import { exclusions, fact } from "@/engine/rules";
 import { type ClaimRow, type EntryRow, readProfile, rules, toClaim, toEntry } from "@/product/book";
@@ -25,7 +25,8 @@ export default async function Page({ params, searchParams }: PageProps<"/app/ent
   const e = toEntry(row), now = today(ws), strict = countFrom(ws);
   const facts = { openProtest: !!row.open_protest, onDrawback: !!row.on_drawback };
   const claims = ws.data.list<ClaimRow>("claim", { where: { entry: e.number } });
-  const findings = findingsFor(e, { today: strict, here: now, rules, profile: readProfile(ws.data), facts, claims: claims.map(toClaim) });
+  const ctx = { today: strict, here: now, rules, profile: readProfile(ws.data), facts, claims: claims.map(toClaim) };
+  const findings = findingsFor(e, ctx), questions = questionsOn(e, findings, ctx);
   const lines = linesOf(e);
   return (
     <>
@@ -34,7 +35,8 @@ export default async function Page({ params, searchParams }: PageProps<"/app/ent
       <p>Entered {longDay(e.entryDate)}. {e.liquidation === "liquidated" ? `Liquidated ${longDay(e.liquidationDate)}.` : `${{ open: "Not liquidated yet", extended: "Liquidation extended", suspended: "Liquidation suspended", unknown: "Liquidation not known" }[e.liquidation]}, as of ${longDay(e.asOf)}.`}</p>
       <div style={{ maxWidth: "24rem" }}><Rail e={e} today={strict} /></div>
 
-      {findings.length === 0 && <div className="note"><h2>Nothing to claim here</h2><p>No emergency tariff was paid on this entry, and we found no other route. If that looks wrong, check the tariff lines below.</p></div>}
+      {findings.length + questions.length === 0 && <div className="note"><h2>Nothing to claim here</h2><p>No emergency tariff was paid on this entry, and we found no other route. If that looks wrong, check the tariff lines below.</p></div>}
+      {questions.length > 0 && <div className="note"><h2>Ask your broker</h2>{questions.map((q) => <p key={q}>{q}</p>)}</div>}
       {findings.map((f) => {
         const line = lines.find((l) => l.line === f.lines[0]);
         const wording = f.route === "exclusion" && line?.goods && e.entryDate ? [...new Map(line.rows.flatMap((r) => exclusionsFor(line.goods!.hts, r.hts, e.entryDate!)).map((x) => [x.id, x])).values()] : [];
