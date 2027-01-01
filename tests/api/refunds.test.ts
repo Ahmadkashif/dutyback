@@ -3,7 +3,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, expect, test } from "vitest";
 import { addDays } from "@/engine/dates";
 import { readXlsx, writeXlsx } from "@/engine/table";
-import { today } from "@/product/book";
+import { publicDay } from "@/product/book";
 import { newEntry, nextNumber, report, reportForm } from "./entry";
 import { Browser, type Person, signUp } from "./helpers";
 
@@ -14,7 +14,7 @@ const us = (d: string) => `${d.slice(5, 7)}/${d.slice(8)}/${d.slice(0, 4)}`;
 
 test("a report goes in, is checked first, and comes out as a refund file and a letter", async () => {
   const [one, two, old] = [nextNumber(), nextNumber(), nextNumber()];
-  const csv = report([`${one},02/10/2026,1,9903.01.24,"$2,000.00",Extended,`, `${two},01/05/2026,1,9903.02.20,500,Liquidated,${us(addDays(today(), -30))}`, `${old},06/02/2025,1,9903.01.24,700,Liquidated,${us(addDays(today(), -200))}`, `bad,06/02/2025,1,9903.01.24,1,Open,`]);
+  const csv = report([`${one},02/10/2026,1,9903.01.24,"$2,000.00",Extended,`, `${two},01/05/2026,1,9903.02.20,500,Liquidated,${us(addDays(publicDay(), -30))}`, `${old},06/02/2025,1,9903.01.24,700,Liquidated,${us(addDays(publicDay(), -200))}`, `bad,06/02/2025,1,9903.01.24,1,Open,`]);
   const look = await p.ok("POST", "/api/reports", reportForm(csv, {}));
   expect(look.found).toMatchObject({ entries: 3, emergency: 320_000, counted: { rows: 4, used: 3, skipped: 1 } });
   expect(look.found.problems[0]).toMatchObject({ row: 5, field: "entry" });
@@ -22,7 +22,7 @@ test("a report goes in, is checked first, and comes out as a refund file and a l
   expect((await p.ok("POST", "/api/reports", reportForm(csv))).change).toEqual({ added: 3, updated: 0, kept: 0 });
   const { findings, totals } = await ledger();
   expect(totals).toMatchObject({ fileNow: 250_000, waiting: 70_000 });
-  expect(findings[0]).toMatchObject({ entry: two, deadline: addDays(today(), 50) });
+  expect(findings[0]).toMatchObject({ entry: two, deadline: addDays(publicDay(), 50) });
 
   const { pack } = await p.ok("POST", "/api/packs", { keys: findings.map((f: any) => f.key), title: "January", approvedBy: "Pat Lee", checked: true });
   const text = await (await p.get(`/api/packs/${pack.id}?as=csv`)).text();
@@ -46,9 +46,9 @@ test("nobody approves by accident", async () => {
 test("a newer report updates entries, keeps the tariff customs took off, and can be undone", async () => {
   const n = nextNumber();
   await p.ok("POST", "/api/reports", reportForm(report([`${n},02/10/2026,1,9903.01.24,2000,Extended,`])));
-  const second = await p.ok("POST", "/api/reports", reportForm(report([`${n},02/10/2026,1,9503.00.0073,0,Liquidated,${us(addDays(today(), -3))}`, `${nextNumber()},02/10/2026,1,9903.01.24,5,Extended,`])));
+  const second = await p.ok("POST", "/api/reports", reportForm(report([`${n},02/10/2026,1,9503.00.0073,0,Liquidated,${us(addDays(publicDay(), -3))}`, `${nextNumber()},02/10/2026,1,9903.01.24,5,Extended,`])));
   expect(second.change).toEqual({ added: 1, updated: 1, kept: 1 });
-  expect((await ledger()).findings.find((f: any) => f.entry === n)).toMatchObject({ amount: 200_000, deadline: addDays(today(), 77) });
+  expect((await ledger()).findings.find((f: any) => f.entry === n)).toMatchObject({ amount: 200_000, deadline: addDays(publicDay(), 77) });
   await p.ok("DELETE", `/api/reports/${second.report.id}`);
   const after = await p.ok("GET", "/api/entries");
   expect(after.entries).toHaveLength(1);
@@ -78,7 +78,7 @@ test("reads Excel and pasted rows, and explains files it can't read", async () =
 });
 test("claims move an item along, and mistakes can be taken back", async () => {
   await p.ok("POST", "/api/entries", newEntry());
-  const key = (await ledger()).findings[0].key, say = (state: string, more = {}) => p.post("/api/claims", { keys: [key], state, on: addDays(today(), -1), ...more });
+  const key = (await ledger()).findings[0].key, say = (state: string, more = {}) => p.post("/api/claims", { keys: [key], state, on: addDays(publicDay(), -1), ...more });
   expect((await say("filed", { reference: "C1" })).status).toBe(200);
   expect((await ledger()).totals).toMatchObject({ fileNow: 0, filed: 200_000 });
   expect((await say("rejected", { reason: "PROTEST ON ENTRY" })).status).toBe(200);
@@ -98,13 +98,13 @@ test("your details change what you can claim", async () => {
 test("the same entry can't be added twice, and deleting it takes its claims", async () => {
   const e = newEntry(), { entry } = await p.ok("POST", "/api/entries", e);
   expect((await p.post("/api/entries", e)).status).toBe(409);
-  await p.ok("POST", "/api/claims", { keys: [(await ledger()).findings[0].key], state: "filed", on: today() });
+  await p.ok("POST", "/api/claims", { keys: [(await ledger()).findings[0].key], state: "filed", on: publicDay() });
   await p.ok("DELETE", `/api/entries/${entry.id}`);
   const zip = unzipSync(new Uint8Array(await (await p.get("/api/workspace/export")).arrayBuffer()));
   expect(JSON.parse(strFromU8(zip["claim.json"]))).toEqual([]);
 });
 test("the calendar has the dates", async () => {
-  await p.ok("POST", "/api/entries", newEntry({ liquidation: "liquidated", liquidationDate: addDays(today(), -10) }));
+  await p.ok("POST", "/api/entries", newEntry({ liquidation: "liquidated", liquidationDate: addDays(publicDay(), -10) }));
   const ics = await (await p.get("/api/ledger?as=ics")).text();
   expect(ics).toMatch(/BEGIN:VEVENT\r\n/);
   expect(ics).toContain(`DTSTART;VALUE=DATE:${(await ledger()).findings[0].actBy.replaceAll("-", "")}`);

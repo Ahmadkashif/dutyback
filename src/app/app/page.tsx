@@ -18,7 +18,7 @@ const PAGE = 50;
 
 export default async function Page({ searchParams }: PageProps<"/app">) {
   const ws = await pageWorkspace();
-  const book = openBook(ws.data);
+  const book = openBook(ws);
   const q = await searchParams;
   const view = typeof q.show === "string" && q.show in views ? q.show : "open";
   const find = typeof q.find === "string" ? q.find.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: PageProps<"/app">) {
       <form action="/app" className="row" role="search" style={{ display: "flex", maxWidth: "none" }}><input type="hidden" name="show" value={view} /><label htmlFor="find" style={{ width: "auto" }}>Find an entry</label><input id="find" name="find" defaultValue={find} style={{ width: "13rem" }} /><button type="submit">Find</button>{find && <Link href={`/app?show=${view}`} style={{ width: "auto" }}>Show all</Link>}</form>
       {list.length === 0 ? <p>{find ? `No entry number with ${find} in this list.` : view === "open" ? "Nothing needs you right now. Load a new report every week or two, because entries liquidate." : "Nothing in this list."}</p> :
         <LedgerPicker key={`${view}${find}${at}`} today={book.today} me={ws.sample ? "" : ws.userName} picks={list.map(({ finding: f, entry }) => ({ key: f.key, amount: f.amount, kind: f.amountKind, label: showEntry(entry.number), file: inFile({ finding: f, entry }), open: isOpen(f) }))}>
-          <ul className="slip">{shown.map((i) => <SlipRow key={i.finding.key} item={i} today={book.today} level={2} href={`/app/entries/${book.ids.get(i.entry.number)}`}
+          <ul className="slip">{shown.map((i) => <SlipRow key={i.finding.key} item={i} today={book.count} level={2} href={`/app/entries/${book.ids.get(i.entry.number)}`}
             pick={isOpen(i.finding) || i.finding.standing === "filed" ? <span className="pick"><input type="checkbox" data-key={i.finding.key} aria-label={`Tick ${showEntry(i.entry.number)}, ${i.finding.title}, ${money(i.finding.amount)}`} /></span> : <span className="pick" style={{ width: "1.85rem" }} />} />)}</ul>
         </LedgerPicker>}
       {pages > 1 && <nav className="row" aria-label="Pages">{at > 1 && <Link className="button" href={link({ page: at - 1 })}>Previous</Link>}<span>Page {at} of {pages}</span>{at < pages && <Link className="button" href={link({ page: at + 1 })}>Next</Link>}</nav>}

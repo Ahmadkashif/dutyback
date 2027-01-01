@@ -9,10 +9,10 @@ export type Totals = { paidDuty: Record<Authority, number>; fileNow: number; dec
 const order: Standing[] = ["act", "late", "rejected", "decide", "check", "wait", "filed", "paid", "closed"];
 
 /** The whole ledger, most urgent first: dated rows by date, then undated rows by what they need and by money. */
-export function buildLedger(book: Book, today: Day, rules: Rules): { findings: Finding[]; totals: Totals } {
+export function buildLedger(book: Book, today: Day, rules: Rules, here = today): { findings: Finding[]; totals: Totals } {
   const byEntry = new Map<string, Claim[]>();
   for (const c of book.claims) byEntry.set(c.entry, [...(byEntry.get(c.entry) ?? []), c]);
-  const findings = book.entries.flatMap((e) => findingsFor(e, { today, rules, profile: book.profile, facts: book.facts[e.number], claims: byEntry.get(e.number) } satisfies Context));
+  const findings = book.entries.flatMap((e) => findingsFor(e, { today, here, rules, profile: book.profile, facts: book.facts[e.number], claims: byEntry.get(e.number) } satisfies Context));
   const live = (f: Finding) => !["filed", "paid", "closed"].includes(f.standing);
   findings.sort((a, b) => +live(b) - +live(a) || (a.actBy ?? "9999").localeCompare(b.actBy ?? "9999") || order.indexOf(a.standing) - order.indexOf(b.standing) || b.amount - a.amount || a.key.localeCompare(b.key));
   const paidDuty: Totals["paidDuty"] = { emergency: 0, surcharge: 0, china: 0, metals: 0, "other-special": 0, ordinary: 0 };

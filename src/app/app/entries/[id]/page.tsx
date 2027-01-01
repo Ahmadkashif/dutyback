@@ -7,10 +7,12 @@ import { authority, authorityName, dots, linesOf } from "@/engine/classify";
 import { exclusionsFor, findingsFor } from "@/engine/findings";
 import { count, longDay, money, showEntry } from "@/engine/format";
 import { exclusions, fact } from "@/engine/rules";
-import { type ClaimRow, type EntryRow, readProfile, rules, toClaim, toEntry, today } from "@/product/book";
+import { type ClaimRow, type EntryRow, readProfile, rules, toClaim, toEntry } from "@/product/book";
 import { askOwner, canDelete } from "@/product/finished";
 import { ActBy, Rail, Tag } from "@/product/view";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
+import { countFrom } from "@/product/count-day";
 
 export const metadata: Metadata = { title: "Entry" };
 const said = { filed: "Filed", accepted: "Accepted by customs", rejected: "Rejected by customs", paid: "Paid", dismissed: "Closed by you" };
@@ -20,17 +22,17 @@ export default async function Page({ params, searchParams }: PageProps<"/app/ent
   const row = ws.data.find<EntryRow>("entry", (await params).id);
   if (!row) notFound();
   const { saved } = await searchParams;
-  const e = toEntry(row), now = today();
+  const e = toEntry(row), now = today(ws), strict = countFrom(ws);
   const facts = { openProtest: !!row.open_protest, onDrawback: !!row.on_drawback };
   const claims = ws.data.list<ClaimRow>("claim", { where: { entry: e.number } });
-  const findings = findingsFor(e, { today: now, rules, profile: readProfile(ws.data), facts, claims: claims.map(toClaim) });
+  const findings = findingsFor(e, { today: strict, here: now, rules, profile: readProfile(ws.data), facts, claims: claims.map(toClaim) });
   const lines = linesOf(e);
   return (
     <>
       <h1 className="num">Entry {showEntry(e.number)}</h1>
       {saved && <p role="status" data-part="note">Saved.</p>}
       <p>Entered {longDay(e.entryDate)}. {e.liquidation === "liquidated" ? `Liquidated ${longDay(e.liquidationDate)}.` : `${{ open: "Not liquidated yet", extended: "Liquidation extended", suspended: "Liquidation suspended", unknown: "Liquidation not known" }[e.liquidation]}, as of ${longDay(e.asOf)}.`}</p>
-      <div style={{ maxWidth: "24rem" }}><Rail e={e} today={now} /></div>
+      <div style={{ maxWidth: "24rem" }}><Rail e={e} today={strict} /></div>
 
       {findings.length === 0 && <div className="note"><h2>Nothing to claim here</h2><p>No emergency tariff was paid on this entry, and we found no other route. If that looks wrong, check the tariff lines below.</p></div>}
       {findings.map((f) => {
@@ -38,7 +40,7 @@ export default async function Page({ params, searchParams }: PageProps<"/app/ent
         const wording = f.route === "exclusion" && line?.goods && e.entryDate ? [...new Map(line.rows.flatMap((r) => exclusionsFor(line.goods!.hts, r.hts, e.entryDate!)).map((x) => [x.id, x])).values()] : [];
         return (
           <article className="finding" key={f.key} aria-label={f.title}>
-            <div className="row" style={{ justifyContent: "space-between", alignItems: "start" }}><ActBy f={f} today={now} /><div className="sum num"><b>{f.amountKind === "upto" && <span>up to </span>}{money(f.amount)}</b>{f.interest > 0 && <span>plus about {money(f.interest)} interest</span>}</div></div>
+            <div className="row" style={{ justifyContent: "space-between", alignItems: "start" }}><ActBy f={f} today={strict} /><div className="sum num"><b>{f.amountKind === "upto" && <span>up to </span>}{money(f.amount)}</b>{f.interest > 0 && <span>plus about {money(f.interest)} interest</span>}</div></div>
             <h2 style={{ fontStretch: "100%", fontSize: "1.3rem", lineHeight: 1.25 }}>{f.title}</h2>
             <p>{f.next}</p>
             <div className="meta"><Tag of={f.standing} /><span>Who: {f.who}</span>{f.deadline && <span>Last day {longDay(f.deadline)}, {f.deadlineWhy}</span>}</div>

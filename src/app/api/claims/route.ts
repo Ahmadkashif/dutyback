@@ -1,17 +1,18 @@
 import { money, showEntry } from "@/engine/format";
-import { openBook, today } from "@/product/book";
+import { openBook } from "@/product/book";
 import { NewClaims } from "@/product/input";
 import { api } from "@/server/api";
 import { db } from "@/server/db";
 import { Oops } from "@/server/errors";
+import { today } from "@/server/zone";
 
 /** Records what happened to one or more items: filed, accepted, rejected, paid or closed. */
 export const POST = api(async ({ ws, body }) => {
   const { keys, ...c } = await body(NewClaims);
-  if (c.on > today()) throw new Oops(400, "The date can't be later than today.");
+  if (c.on > today(ws)) throw new Oops(400, "The date can't be later than today.");
   if (c.state === "paid" && keys.length > 1 && c.paid != null) throw new Oops(400, "Record the amount paid one entry at a time.");
   if (c.state === "paid" && keys.length === 1 && c.paid == null) throw new Oops(400, "Type the amount customs paid.");
-  const have = new Map(openBook(ws.data).findings.map((f) => [f.key, f]));
+  const have = new Map(openBook(ws).findings.map((f) => [f.key, f]));
   const unknown = keys.filter((k) => !have.has(k));
   if (unknown.length) throw new Oops(409, "The list has changed since you opened it. Reload the page and pick again.");
   db().transaction(() => {

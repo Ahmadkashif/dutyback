@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import { today } from "@/product/book";
+import { publicDay } from "@/product/book";
 import { askOwner } from "@/product/finished";
 import { db } from "@/server/db";
 import { claimId, firstKey, newEntry, report, reportForm } from "./entry";
 import { join, type Person, signUp } from "./helpers";
 
-const answer = (p: Person, key: string, state: string) => p.ok("POST", "/api/claims", { keys: [key], state, on: today(), reference: "", reason: "", ...(state === "paid" ? { paid: 200_000 } : {}) });
+const answer = (p: Person, key: string, state: string) => p.ok("POST", "/api/claims", { keys: [key], state, on: publicDay(), reference: "", reason: "", ...(state === "paid" ? { paid: 200_000 } : {}) });
 const entry = (p: Person) => db().prepare("select id, number from entry where workspace_id = ?").get(p.ws) as { id: string; number: string };
 const lines = (p: Person, action: string) => db().prepare("select user_name, subject from audit where workspace_id = ? and action = ?").all(p.ws, action) as { user_name: string; subject: string }[];
 async function refused(p: Person, url: string) { const res = await p.call("DELETE", url); expect(res.status).toBe(403); expect((await res.json()).error).toMatch(/Only an owner can [a-z ]+\. Ask person\d+\.$/); }

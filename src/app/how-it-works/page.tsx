@@ -8,7 +8,7 @@ import { addDays, daysBetween } from "@/engine/dates";
 import { longDay, money, shortDay, showEntry } from "@/engine/format";
 import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
-import { rules, today } from "@/product/book";
+import { publicDay, rules } from "@/product/book";
 import { sampleRows } from "@/product/seed";
 import { Site } from "@/product/shell";
 import { SlipRow } from "@/product/view";
@@ -16,7 +16,7 @@ import { SlipRow } from "@/product/view";
 export const metadata: Metadata = { title: "How it works", description: "Follow one customs entry from the report to the refund: load the report, see the last day, check it, send the papers, track the money." };
 export const revalidate = 3600;
 export default function Page() {
-  const day = today(), rows = sampleRows(day), number = rows[1][0];
+  const day = publicDay(), rows = sampleRows(day), number = rows[1][0];
   const { entries } = importRows(rows, { asOf: day }), entry = entries.find((e) => e.number === number)!;
   const { findings } = buildLedger({ entries: [entry], profile: { importers: ["12-3456789"], corporation: true, bankReady: "yes", ownLawsuit: false, exported: {} }, facts: {}, claims: [] }, day, rules);
   const f = findings[0], age = daysBetween(entry.liquidationDate!, day), mine = rows.filter((r) => r[0] === number), cols = [0, 5, 6, 13];
