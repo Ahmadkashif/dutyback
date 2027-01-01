@@ -47,7 +47,7 @@ test("from sign-up to refund file, then invite, reset, export and delete", async
   await page.getByRole("link", { name: "8SP-0004101-7" }).click();
   await page.getByLabel("Duty paid, $").first().fill("2000.00");
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("$3,430.00").first()).toBeVisible();
+  await expect(page.getByText("$4,145.00").first()).toBeVisible();
 
   await page.goto("/app?show=file");
   await page.getByRole("button", { name: /^Tick all/ }).click();

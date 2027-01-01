@@ -1,9 +1,9 @@
 # Status
 
-Dutyback, first version. Checked December 31, 2026. Port 5234.
+Dutyback, first version. Checked January 1, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 202 passed, 16 files.
+- Unit and API: 206 passed, 16 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -64,6 +64,18 @@ The kit's tests used notes, which this product doesn't have. They now use entrie
 
 ## Sample workspace
 Every screen has something in it: the ledger, two loaded reports, two packs to download (one already sent, with one refund paid and one late), files and history. `tests/api/sample.test.ts` checks this.
+
+The same test checks each tariff rate in the sample against the dates it was in force, from Federal Register notices. The ordinary rates come from the US tariff schedule to the Korea agreement on trade.gov, which is older than the entries. The official tariff schedule at hts.usitc.gov refused our reader. Someone should open it and check these for the sample:
+- The ordinary rates: 9.1% for 6302.60.0020, 7% for 4202.92.0807, 6% for 9405.21.6010, 16.5% for 6109.10.0012, and free for 9401.69.6001, 9403.99.5005 and 9503.00.0073.
+- The last two digits of each goods number.
+- That China list 3 still covers desk lamps and crib liners. It names them by their numbers from before 2022, 9405.20.60 and 9403.90.60.
+
+Duties the sample leaves out, so some entries look simpler than real ones:
+- The cotton T-shirts from Mexico would also have paid 25 percent under 9903.01.01 when entered before February 24, 2026.
+- Goods entered from February 24 to July 23, 2026 would also have paid the 10 percent surcharge. This touches the crib liners, and the T-shirts in some months.
+- Goods entered from July 24, 2026 would also have paid a new China tariff of 12.5 percent, or 10 percent from Mexico. This touches the bath towels with the wrong sum.
+
+Two old entries show as closed more than a year after they were entered: 8SP-0004106-2 and 8SP-0004108-6. Customs would normally have closed them by then.
 
 ## No share links
 `src/product/shares.ts` is empty on purpose. The papers hold money and importer numbers, so they are downloaded and sent by the user, not opened by a link.
