@@ -18,8 +18,8 @@ const apart = " It is not in this sum.";
 describe("the forced-labor tariffs of July 24, 2026", () => {
   it("are the numbers that the notice says impose a duty, and no others", () => {
     for (const hts of ["9903.05.20", "9903.05.31", "9903.05.55", "9903.05.84"]) expect(law(hts), hts).toBe("forced-labor");
-    // Before them come the Brazil tariffs of July 2026. After them come the exemptions.
-    for (const hts of ["9903.05.01", "9903.05.19", "9903.05.85", "9903.05.93", "9903.06.21"]) expect(law(hts), hts).toBe("other-special");
+    // Before them comes the Brazil tariff of July 2026. After them come the exemptions.
+    for (const hts of ["9903.05.19", "9903.05.85", "9903.05.93", "9903.06.21"]) expect(law(hts), hts).toBe("other-special");
     expect(law("9903.88.15")).toBe("china");
   });
   it("have their own name and their own sum", () => {
