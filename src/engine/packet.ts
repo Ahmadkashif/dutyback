@@ -119,7 +119,7 @@ export function ledgerXlsx(items: PackItem[], entries: Entry[], rules: Rules) {
   return writeXlsx([
     { name: "What is owed", widths: [16, 13, 40, 14, 18, 15, 60, 30, 13], rows: [["Entry number", "Act by", "What", "Amount", "Kind", "Interest to date", "What to do next", "Who", "Standing"], ...items.map(({ finding: f, entry: e }): Cell[] => [showEntry(e.number), f.actBy, f.title, c(f.amount), f.amountKind === "paid" ? "Duty paid" : "Up to", c(f.interest), f.next, f.who, f.standing])] },
     { name: "Entries", widths: [16, 13, 14, 14, 16], rows: [["Entry number", "Entry date", "Status", "Liquidation date", "Importer number"], ...entries.map((e): Cell[] => [showEntry(e.number), e.entryDate, e.liquidation, e.liquidationDate, e.importer])] },
-    { name: "Tariff lines", widths: [16, 8, 16, 38, 14, 14, 9], rows: [["Entry number", "Line", "Tariff number", "Law", "Duty paid", "Goods value", "Origin"], ...entries.flatMap((e) => e.rows.map((r): Cell[] => [showEntry(e.number), r.line, dots(r.hts), authorityName[authority(r.hts, rules)], c(r.duty), r.value === null ? null : c(r.value), r.origin]))] },
+    { name: "Tariff lines", widths: [16, 8, 16, 46, 14, 14, 9], rows: [["Entry number", "Line", "Tariff number", "Law", "Duty paid", "Goods value", "Origin"], ...entries.flatMap((e) => e.rows.map((r): Cell[] => [showEntry(e.number), r.line, dots(r.hts), authorityName[authority(r.hts, rules)], c(r.duty), r.value === null ? null : c(r.value), r.origin]))] },
   ]);
 }
 

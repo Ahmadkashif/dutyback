@@ -1,4 +1,4 @@
-import { dutyByAuthority } from "./classify.ts";
+import { dutyByAuthority, noDuty } from "./classify.ts";
 import type { Day } from "./dates.ts";
 import { type Context, findingsFor } from "./findings.ts";
 import type { Rules } from "./rules.ts";
@@ -15,7 +15,7 @@ export function buildLedger(book: Book, today: Day, rules: Rules, here = today):
   const findings = book.entries.flatMap((e) => findingsFor(e, { today, here, rules, profile: book.profile, facts: book.facts[e.number], claims: byEntry.get(e.number) } satisfies Context));
   const live = (f: Finding) => !["filed", "paid", "closed"].includes(f.standing);
   findings.sort((a, b) => +live(b) - +live(a) || (a.actBy ?? "9999").localeCompare(b.actBy ?? "9999") || order.indexOf(a.standing) - order.indexOf(b.standing) || b.amount - a.amount || a.key.localeCompare(b.key));
-  const paidDuty: Totals["paidDuty"] = { emergency: 0, surcharge: 0, china: 0, "forced-labor": 0, metals: 0, "other-special": 0, ordinary: 0 };
+  const paidDuty = noDuty();
   for (const e of book.entries) for (const [k, n] of Object.entries(dutyByAuthority(e, rules))) paidDuty[k as Authority] += n;
   // Only duty the law gives back is added up as owed. Possible money is kept apart.
   const sum = (pick: (f: Finding) => boolean, what: "amount" | "interest" = "amount") => findings.filter(pick).reduce((n, f) => n + f[what], 0);

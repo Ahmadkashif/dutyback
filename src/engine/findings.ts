@@ -2,7 +2,7 @@ import { authority, dots, dutyByAuthority, type Line, linesOf } from "./classify
 import { addDays, addWorkingDays, addYears, type Day, daysBetween, earlier, lastWeekday } from "./dates.ts";
 import { longDay, money } from "./format.ts";
 import { interest } from "./interest.ts";
-import { exclusions, fact, type Rules } from "./rules.ts";
+import { type Covers, exclusions, fact, type Rules } from "./rules.ts";
 import type { Claim, Entry, EntryFacts, Finding, Profile, Route, Standing } from "./types.ts";
 
 type Given = Partial<Finding> & Pick<Finding, "standing" | "title" | "next" | "amount" | "rules">;
@@ -41,20 +41,39 @@ export function correctionDeadline(e: Entry, today: Day, rules: Rules): { route:
   return { route: "correct", day, estimated: !e.liquidationDate, rules: ["psc_days", "psc_before_liq", ...(e.liquidationDate ? [] : ["liq_cycle"])], why: day === byEntry ? `${rules.pscDays} days after entry` : `${rules.pscBeforeLiq} days before ${e.liquidationDate ? "the scheduled" : "the usual"} liquidation on ${longDay(scheduled)}` };
 }
 
-/** The forced-labor tariff may come back with a late USMCA claim or with drawback. We say so, and never add it to a sum. */
-const askUsmca = "Goods that enter free under USMCA don't pay the forced-labor tariff. Ask your broker: would a late claim bring that duty back too?";
-const askDrawback = `Customs said on ${longDay(fact("forced_drawback").value as Day)} that drawback can cover the forced-labor tariff too. Ask a drawback broker to check it.`;
+/** Some special tariffs may come back with a late trade agreement claim or with drawback. We say so, and never add them to a sum. */
+const wouldClaim = "Ask your broker: would a late claim bring that duty back too?";
+const askForced = {
+  forced_usmca: `Goods that enter free under USMCA don't pay the forced-labor tariff. ${wouldClaim}`,
+  forced_cafta: `Textiles and clothing that enter free under CAFTA-DR don't pay the forced-labor tariff. ${wouldClaim}`,
+};
 const apart = " It is not in this sum.";
-const paidForced = (l: Line, rules: Rules) => l.rows.some((r) => r.duty > 0 && authority(r.hts, rules) === "forced-labor");
-const mayAskUsmca = (l: Line, rules: Rules) => !!l.goods?.origin && l.goods.origin in rules.forcedUsmca && !l.goods.claim && paidForced(l, rules);
-/** The same two questions for an entry where no claim is listed that could carry them, because no other duty was paid. */
+const paid = (l: Line, rules: Rules) => new Set(l.rows.filter((r) => r.duty > 0).map((r) => authority(r.hts, rules)));
+/** The rule that frees these goods from the forced-labor tariff under an agreement nobody claimed. */
+function forcedFree(l: Line, rules: Rules): keyof typeof askForced | null {
+  const g = l.goods;
+  if (!g?.origin || g.claim || !paid(l, rules).has("forced-labor")) return null;
+  if (g.origin in rules.forcedUsmca) return "forced_usmca";
+  const { countries, chapters: [from, through] } = rules.forcedCafta, chapter = +g.hts.slice(0, 2);
+  return countries.includes(g.origin) && from <= chapter && chapter <= through ? "forced_cafta" : null;
+}
+/** What to say about each special tariff that we leave out of a drawback sum, by the rule in force on the entry date. */
+function leftOut(lines: Line[], entryDate: Day, rules: Rules): { says: string; covers: Covers; rule?: string }[] {
+  const on = new Set(lines.flatMap((l) => [...paid(l, rules)]));
+  return [
+    ...(on.has("forced-labor") ? [{ covers: "yes" as const, rule: "forced_drawback", says: `Customs said on ${longDay(fact("forced_drawback").value as Day)} that drawback can cover the forced-labor tariff too. Ask a drawback broker to check it.${apart}` }] : []),
+    ...rules.special.filter((g) => on.has(g.group)).map((g) => ({ ...(g.drawback.filter((d) => d.from <= entryDate).at(-1) ?? g.drawback[0]), rule: g.rule })),
+    ...(on.has("surcharge") ? [{ covers: "unsaid" as const, rule: "s122_window", says: "The 2026 surcharge is left out. Its proclamation doesn't say whether drawback covers it. Ask a drawback broker." }] : []),
+    ...(on.has("other-special") ? [{ covers: "unsaid" as const, says: "Another special tariff is left out. Ask a drawback broker whether it can come back." }] : []),
+  ];
+}
+/** The same questions for an entry where no claim is listed that could carry them, because no other duty was paid. */
 export function questionsOn(e: Entry, findings: Finding[], { today, rules, profile }: Context): string[] {
   if (!e.entryDate || !isMine(e.importer, profile)) return [];
-  const without = (route: Route, l: Line) => !findings.some((f) => f.route === route && f.lines.includes(l.line)), lines = linesOf(e);
-  return [
-    ...(addYears(e.entryDate, rules.ftaYears) >= today && lines.some((l) => mayAskUsmca(l, rules) && without("agreement", l)) ? [askUsmca] : []),
-    ...(addYears(e.entryDate, rules.drawbackYears) >= today && lines.some((l) => l.goods && profile.exported[l.goods.hts] > 0 && paidForced(l, rules) && without("drawback", l)) ? [askDrawback] : []),
-  ];
+  const without = (route: Route) => (l: Line) => !findings.some((f) => f.route === route && f.lines.includes(l.line)), lines = linesOf(e);
+  const free = addYears(e.entryDate, rules.ftaYears) >= today ? lines.filter(without("agreement")).flatMap((l) => forcedFree(l, rules) ?? []) : [];
+  const sent = addYears(e.entryDate, rules.drawbackYears) >= today ? lines.filter((l) => l.goods && profile.exported[l.goods.hts] > 0).filter(without("drawback")) : [];
+  return [...[...new Set(free)].map((id) => askForced[id]), ...leftOut(sent, e.entryDate, rules).filter((x) => x.covers === "yes").map((x) => x.says.replace(apart, ""))];
 }
 
 /** Everything one entry may be owed, with the last day for each. */
@@ -150,20 +169,20 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
       for (const l of lines) {
         const g = l.goods;
         if (!g?.origin || !rules.fta[g.origin] || g.duty <= 0 || g.claim) continue;
-        const late = by < today, ask = !late && mayAskUsmca(l, rules);
+        const late = by < today, ask = late ? null : forcedFree(l, rules);
         add("agreement", { amount: g.duty, lines: [l.line], standing: late ? "closed" : "check", title: `${rules.fta[g.origin]} rate may not have been claimed`,
           next: late ? "The one year to claim has passed." : "Ask your supplier for a certificate of origin. If the goods qualify, your broker can claim the duty back.", who: "Your supplier, then your broker", deadline: late ? null : by, deadlineWhy: `1 year after import on ${longDay(e.entryDate)}`,
-          warnings: ["Coming from the country is not enough. The goods must meet the agreement's origin rules.", ...(ask ? [askUsmca + apart] : [])], rules: ["fta_years", "fta_countries", ...(ask ? ["forced_usmca"] : [])] }, `:${l.line}`);
+          warnings: ["Coming from the country is not enough. The goods must meet the agreement's origin rules.", ...(ask ? [askForced[ask] + apart] : [])], rules: ["fta_years", "fta_countries", ...(ask ? [ask] : [])] }, `:${l.line}`);
       }
 
       // 6. Drawback on goods that left the country again.
       const by5 = addYears(e.entryDate, rules.drawbackYears);
       const back = lines.map((l) => ({ l, share: (l.goods && profile.exported[l.goods.hts]) || 0 })).filter((x) => x.share > 0);
       const amount = back.reduce((n, { l, share }) => n + l.rows.filter((r) => ["ordinary", "china"].includes(authority(r.hts, rules))).reduce((m, r) => m + r.duty, 0) * (share / 100) * rules.drawbackShare, 0);
-      const ask = by5 >= today && back.some((x) => paidForced(x.l, rules));
+      const out5 = by5 < today ? [] : leftOut(back.map((x) => x.l), e.entryDate, rules);
       if (amount >= 1)
         add("drawback", { amount: Math.floor(amount), lines: back.map((x) => x.l.line), standing: by5 < today ? "closed" : "check", title: "Goods you exported or destroyed", next: by5 < today ? "The five years to claim have passed." : "Collect proof of export or destruction and ask a drawback broker for a quote.", who: "A drawback broker",
-          deadline: by5 < today ? null : by5, deadlineWhy: `5 years after import on ${longDay(e.entryDate)}`, warnings: [...(duty.emergency > 0 && !["accepted", "paid"].includes(claimOf("refund-now")?.state ?? "") ? ["Claim the emergency tariff refund first. Customs refuses it for an entry on drawback."] : []), ...(duty.metals > 0 ? ["Steel, aluminum and copper duties are left out."] : []), ...(ask ? [askDrawback + apart] : [])], rules: ["drawback_years", "drawback_share", "drawback_no232", ...(ask ? ["forced_drawback"] : [])] });
+          deadline: by5 < today ? null : by5, deadlineWhy: `5 years after import on ${longDay(e.entryDate)}`, warnings: [...(duty.emergency > 0 && !["accepted", "paid"].includes(claimOf("refund-now")?.state ?? "") ? ["Claim the emergency tariff refund first. Customs refuses it for an entry on drawback."] : []), ...out5.map((x) => x.says)], rules: ["drawback_years", "drawback_share", ...out5.flatMap((x) => x.rule ?? [])] });
     }
   }
   return out;

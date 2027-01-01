@@ -418,18 +418,6 @@
    "checked": "2026-12-31"
   },
   {
-   "id": "drawback_no232",
-   "kind": "official",
-   "label": "Steel, aluminum and copper duties are left out of drawback",
-   "value": "none",
-   "text": "The proclamations say no drawback is available for these duties.",
-   "source": {
-    "title": "Proclamation on steel, Federal Register, February 18, 2025",
-    "url": "https://www.federalregister.gov/documents/2025/02/18/2025-02833/adjusting-imports-of-steel-into-the-united-states"
-   },
-   "checked": "2026-12-31"
-  },
-  {
    "id": "s122_window",
    "kind": "official",
    "label": "Dates of the temporary 10 percent surcharge",
@@ -500,6 +488,31 @@
    "checked": "2027-01-01"
   },
   {
+   "id": "forced_cafta",
+   "kind": "official",
+   "label": "Clothing that enters free under CAFTA-DR doesn't pay the forced-labor tariffs",
+   "value": {
+    "countries": [
+     "CR",
+     "DO",
+     "SV",
+     "GT",
+     "HN",
+     "NI"
+    ],
+    "chapters": [
+     50,
+     63
+    ]
+   },
+   "text": "Textiles and clothing of Costa Rica, the Dominican Republic, El Salvador, Guatemala, Honduras and Nicaragua that enter free of duty under CAFTA-DR are exempt. We ask about goods of tariff chapters 50 to 63. The notice does not say whether a claim made after import brings the tariff back. Ask your broker.",
+   "source": {
+    "title": "USTR notice of July 28, 2026, Federal Register (91 FR 47318)",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-07-28/html/2026-15181.htm"
+   },
+   "checked": "2027-01-01"
+  },
+  {
    "id": "forced_drawback",
    "kind": "official",
    "label": "Customs says drawback covers the forced-labor tariffs",
@@ -508,6 +521,298 @@
    "source": {
     "title": "Customs message CSMS 69567203, August 18, 2026",
     "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/42582e3"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_metals",
+   "kind": "official",
+   "label": "Steel, aluminum and copper tariffs",
+   "value": {
+    "group": "metals",
+    "numbers": [
+     [
+      "9903.78.01",
+      "9903.78.99"
+     ],
+     [
+      "9903.80.01",
+      "9903.82.99"
+     ],
+     [
+      "9903.85.01",
+      "9903.85.99"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2018-01-01",
+      "covers": "none",
+      "says": "Steel, aluminum and copper duties are left out. Drawback doesn't cover them."
+     },
+     {
+      "from": "2026-04-06",
+      "covers": "some",
+      "says": "Steel, aluminum and copper duties are left out. Drawback covers them only for some goods from some countries, used to make something here. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "Numbers starting 9903.78, 9903.80, 9903.81, 9903.82 and 9903.85. No drawback on entries before April 6, 2026. From that day it covers a few goods that were used to make something here, from named trade partners and with metal from there.",
+   "source": {
+    "title": "Proclamation on steel, aluminum and copper, Federal Register, April 9, 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06960.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_autos",
+   "kind": "official",
+   "label": "Car and truck tariffs",
+   "value": {
+    "group": "autos",
+    "numbers": [
+     [
+      "9903.74.01",
+      "9903.74.99"
+     ],
+     [
+      "9903.94.01",
+      "9903.94.99"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2025-04-03",
+      "covers": "none",
+      "says": "Car and car part duties are left out. Drawback doesn't cover them."
+     },
+     {
+      "from": "2025-11-01",
+      "covers": "some",
+      "says": "Car and truck duties are left out. Drawback covers them only for parts you used to make something here. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "Numbers starting 9903.94 for cars and their parts, and 9903.74 for trucks, buses and their parts. Since November 1, 2025 drawback covers only the parts, and only when they were used to make something here.",
+   "source": {
+    "title": "Proclamation on trucks and buses, Federal Register, October 22, 2025",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2025-10-22/pdf/2025-19639.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_wood",
+   "kind": "official",
+   "label": "Wood and furniture tariffs",
+   "value": {
+    "group": "wood",
+    "numbers": [
+     [
+      "9903.76.01",
+      "9903.76.99"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2025-10-14",
+      "covers": "yes",
+      "says": "Drawback can cover the wood and furniture tariff too. Ask a drawback broker to check it. It is not in this sum."
+     }
+    ]
+   },
+   "text": "Numbers starting 9903.76, for lumber, upholstered wooden furniture, kitchen cabinets and vanities entered from October 14, 2025. The proclamation says drawback is available. We leave this duty out of our sums.",
+   "source": {
+    "title": "Proclamation on timber and lumber, Federal Register, October 6, 2025",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2025-10-06/pdf/2025-19482.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_chips",
+   "kind": "official",
+   "label": "Semiconductor tariff",
+   "value": {
+    "group": "chips",
+    "numbers": [
+     [
+      "9903.79.01",
+      "9903.79.99"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-01-15",
+      "covers": "none",
+      "says": "The semiconductor duty is left out. Drawback doesn't cover it."
+     }
+    ]
+   },
+   "text": "9903.79.01, for some semiconductors entered from January 15, 2026. The other numbers starting 9903.79 are exemptions. No drawback.",
+   "source": {
+    "title": "Proclamation on semiconductors, Federal Register, January 20, 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-01-20/pdf/2026-01052.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_medicine",
+   "kind": "official",
+   "label": "Medicine tariffs",
+   "value": {
+    "group": "medicine",
+    "numbers": [
+     [
+      "9903.04.60",
+      "9903.04.70"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-07-31",
+      "covers": "yes",
+      "says": "Drawback can cover the medicine tariff too. Ask a drawback broker to check it. It is not in this sum."
+     }
+    ]
+   },
+   "text": "9903.04.60 to 9903.04.66, for patented medicines and their ingredients entered from July 31, 2026. 9903.04.67 to 9903.04.70 add no duty. The proclamation says drawback is available. We leave this duty out of our sums.",
+   "source": {
+    "title": "Proclamation on medicines, Federal Register, April 9, 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06956.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_solar",
+   "kind": "official",
+   "label": "Solar and polysilicon tariffs",
+   "value": {
+    "group": "solar",
+    "numbers": [
+     [
+      "9903.45.40",
+      "9903.45.53"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-12-04",
+      "covers": "some",
+      "says": "The solar and polysilicon duty is left out. Drawback covers it only for some goods from some countries, used to make something here. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "9903.45.40 to 9903.45.50, for polysilicon, wafers, solar cells and solar modules entered from December 4, 2026. 9903.45.51 to 9903.45.53 are exemptions. Drawback covers a few goods from named trade partners, used to make something here.",
+   "source": {
+    "title": "Proclamation on polysilicon, Federal Register, August 11, 2026. Numbers as changed on December 7, 2026 (91 FR 79933)",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-11/pdf/2026-16400.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s232_drones",
+   "kind": "official",
+   "label": "Drone tariffs",
+   "value": {
+    "group": "drones",
+    "numbers": [
+     [
+      "9903.08.20",
+      "9903.08.26"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-09-03",
+      "covers": "some",
+      "says": "The drone duty is left out. Drawback covers it only for some goods from some countries, used to make something here. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "9903.08.21 to 9903.08.24, for drones and their parts entered from September 3, 2026. 9903.08.20, .25 and .26 add no duty. Drawback covers a few goods from named trade partners, used to make something here.",
+   "source": {
+    "title": "Proclamation on unmanned aircraft, Federal Register, August 19, 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-19/pdf/2026-16979.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s203_quartz",
+   "kind": "official",
+   "label": "Quartz surface tariffs",
+   "value": {
+    "group": "quartz",
+    "numbers": [
+     [
+      "9903.45.30",
+      "9903.45.31"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-08-15",
+      "covers": "unsaid",
+      "says": "The quartz surface duty is left out. The proclamation doesn't say whether drawback covers it. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "9903.45.30 and 9903.45.31, for quartz countertops and other quartz surfaces entered from August 15, 2026. Goods from Canada, Mexico and many other countries don't pay it. The proclamation says nothing about drawback.",
+   "source": {
+    "title": "Proclamation on quartz surface products, Federal Register, August 5, 2026",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2026-08-05/pdf/2026-15975.pdf"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s301_brazil",
+   "kind": "official",
+   "label": "Brazil tariff",
+   "value": {
+    "group": "brazil",
+    "numbers": [
+     [
+      "9903.05.01",
+      "9903.05.01"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-07-22",
+      "covers": "yes",
+      "says": "Customs said on August 18, 2026 that drawback can cover the Brazil tariff too. Ask a drawback broker to check it. It is not in this sum."
+     }
+    ]
+   },
+   "text": "9903.05.01 adds 25 percent to goods of Brazil entered from July 22, 2026. 9903.05.02 to 9903.05.09 are exemptions. Customs wrote on August 18, 2026 that it can be claimed back as drawback. We leave this duty out of our sums.",
+   "source": {
+    "title": "Customs message CSMS 69567203, August 18, 2026",
+    "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/42582e3"
+   },
+   "checked": "2027-01-01"
+  },
+  {
+   "id": "s301_nicaragua",
+   "kind": "official",
+   "label": "Nicaragua tariff",
+   "value": {
+    "group": "nicaragua",
+    "numbers": [
+     [
+      "9903.89.01",
+      "9903.89.01"
+     ]
+    ],
+    "drawback": [
+     {
+      "from": "2026-01-01",
+      "covers": "unsaid",
+      "says": "The Nicaragua duty is left out. The notice doesn't say whether drawback covers it. Ask a drawback broker."
+     }
+    ]
+   },
+   "text": "9903.89.01 adds 10 percent to goods of Nicaragua entered in 2027, and 15 percent from 2028. In 2026 it was zero. Goods that originate under CAFTA-DR don't pay it. The notice says nothing about drawback.",
+   "source": {
+    "title": "USTR notice of December 29, 2025, Federal Register",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2025-12-29/html/2025-23892.htm"
    },
    "checked": "2027-01-01"
   },

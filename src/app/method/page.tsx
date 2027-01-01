@@ -10,8 +10,9 @@ const groups: [string, string[]][] = [
   ["Emergency tariffs: what was refunded and how", ["scotus", "ieepa_from", "ieepa_to", "ieepa_codes", "cape_days", "cape_who", "cape_ach", "cape_file", "cape_types_blocked", "cape_protest_block", "cape_drawback_block", "cape_locked", "cape_pay_days", "cape_offset"]],
   ["Old entries: the court order and what is not settled", ["class_order", "class_program_by", "class_ready_by", "class_open", "class_appeal", "class_outside", "sue_years", "sue_tolled"]],
   ["Fixing an entry", ["protest_days", "protest_contents", "psc_days", "psc_before_liq", "liq_cycle", "deemed_years"]],
-  ["Other ways back", ["fta_years", "fta_countries", "drawback_years", "drawback_share", "drawback_no232", "s122_window", "s122_case"]],
-  ["Forced-labor tariffs of 2026", ["forced_codes", "forced_from", "forced_usmca", "forced_drawback"]],
+  ["Other ways back", ["fta_years", "fta_countries", "drawback_years", "drawback_share", "s122_window", "s122_case"]],
+  ["Forced-labor tariffs of 2026", ["forced_codes", "forced_from", "forced_usmca", "forced_cafta", "forced_drawback"]],
+  ["Tariffs on certain goods and countries", facts.filter((f) => /^(s232|s203|s301)_/.test(f.id)).map((f) => f.id)],
   ["Interest", ["interest_law", "deposit_days", "interest_rates"]],
 ];
 /** Built again every hour, so the words change when a day has passed. */

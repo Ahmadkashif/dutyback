@@ -3,7 +3,7 @@
 Dutyback, first version. Checked January 1, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 243 passed, 18 files.
+- Unit and API: 277 passed, 19 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -50,13 +50,27 @@ All 178 end on January 9, 2027. On January 1, 2027 we looked for a longer date a
 Until someone changes the file, the home page and "The rules we use" say from January 10 that the last exclusions ended by the notices we have read, and that an extension can be printed a few days late. Once `checked` in `rules/exclusions.json` is a day after the end, they say plainly that the exclusions ended. Goods entered from January 10 get no exclusion finding. Goods entered before keep theirs. `tests/unit/engine/words.test.ts` checks this.
 
 ## Forced-labor tariffs of July 24, 2026
-They have their own group: 9903.05.20 to 9903.05.84, read in the notice (91 FR 47318) on January 1, 2027. The numbers below 9903.05.20 are the Brazil tariffs of July 2026 (91 FR 45516), and 9903.05.85 to 9903.06.21 are exemptions. Both show as "Other special tariff".
+They have their own group: 9903.05.20 to 9903.05.84, read in the notice (91 FR 47318) on January 1, 2027. 9903.05.85 to 9903.06.21 are exemptions and show as "Other special tariff".
 
 This duty is in no refund sum:
 - Drawback: customs wrote on August 18, 2026 that it can be claimed back (CSMS 69567203). We show that as a note beside a drawback item.
 - USMCA: goods that enter free under USMCA don't pay it. Whether a claim made after import brings it back is not in the notice or in customs' guidance (CSMS 69326983). We show it as a question for the broker.
+- CAFTA-DR: the notice frees textiles and clothing of six countries that enter free under that agreement. We ask the same question for goods of tariff chapters 50 to 63. The notice points to a list in the tariff schedule that we could not open. It may name a few goods of other chapters, such as textile bags. We don't ask about those.
 
 When an entry has no other duty to claim, the same words are on its page. They are not in the ledger list or the letter.
+
+## Other special tariffs
+On January 1, 2027 we searched the Federal Register for every notice since January 2025 that adds special tariff numbers, and read the numbers and the drawback clause in each one. Ten groups came out of it. They are in `rules/rules.json`, each with its source: `s232_metals`, `s232_autos`, `s232_wood`, `s232_chips`, `s232_medicine`, `s232_solar`, `s232_drones`, `s203_quartz`, `s301_brazil` and `s301_nicaragua`. None of them is in a refund sum. Beside a drawback item we say for each one whether drawback covers it, by the entry date.
+
+- Where every number we read under the same six digits belongs to one tariff, the group takes all of them, so a new number for that tariff is found too. Where tariffs share their first digits, the group takes only the numbers in the notice.
+- The notices for quartz surfaces, Nicaragua and the 2026 surcharge say nothing about drawback. We say that, and send people to a drawback broker.
+- Nicaragua's tariff was zero in 2026 and is 10 percent from January 1, 2027. Goods that originate under CAFTA-DR don't pay it. We don't ask yet whether a late claim brings it back.
+- The proclamations on critical minerals, aircraft, wind turbines and robotics only order talks. They add no tariff numbers.
+
+These still show as "Other special tariff", because we have not read a notice for them:
+- Older tariffs with no notice since 2025, such as the solar safeguard (numbers starting 9903.45.2) and the higher rates on goods of Russia (9903.90).
+- Exemptions that add no duty, such as 9903.05.02 to 9903.05.09, 9903.05.85 to 9903.06.21, and the aircraft numbers starting 9903.96.
+- Farm safeguards (starting 9904) and temporary changes by Congress (9901 and 9902).
 
 ## Not proven
 - Whether ACE limits the time that one ES-003 report can cover. We found no official limit, and one guide uses more than a year. Help says to load the report in parts if it is too big to run.
