@@ -1,20 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { correctionsOn, findingsFor, refusalNext } from "@/engine/findings";
 import { exclusions, readRules } from "@/engine/rules";
-import { exclusionsNow, lookFor, rulesExclusions } from "@/product/look-for";
+import { exclusionsNow, kindsLine, lookFor, rulesExclusions } from "@/product/look-for";
 import { entry, me, row } from "./build";
 
 const rules = readRules(), china = (day: string, x = exclusions) => lookFor(day, rules, x).find((r) => r.hts === "9903.88")!.back;
-const until = (through: string, other = through): typeof exclusions => ({ ...exclusions, headings: { "9903.88.69": { from: "2024-06-15", through }, "9903.88.70": { from: "2024-01-01", through: other } } });
+const until = (through: string, other = through, checked = exclusions.checked): typeof exclusions => ({ ...exclusions, checked, headings: { "9903.88.69": { from: "2024-06-15", through }, "9903.88.70": { from: "2024-01-01", through: other } } });
 
 describe("what the pages say about the China tariff exclusions", () => {
   it("names the number and the last day while they are in force", () => {
     for (const day of ["2027-01-01", "2027-01-09"]) expect(china(day)).toBe("178 exclusions are in force through January 9, 2027. We check your tariff numbers against all of them and show you the official wording.");
     expect(rulesExclusions("2027-01-09")).toBe("All 178 exclusions in force through January 9, 2027, taken from the official notices on December 31, 2026.");
   });
-  it("says that they ended from the next day on", () => {
-    for (const day of ["2027-01-10", "2028-05-01"]) expect(china(day)).toBe("The last of 178 exclusions ended on January 9, 2027. We still check your older entries against all of them and show you the official wording.");
-    expect(rulesExclusions("2027-01-10")).toBe("All 178 exclusions, taken from the official notices on December 31, 2026. The last of them ended on January 9, 2027.");
+  it("is careful after the last day, until someone has looked again", () => {
+    for (const [checked, said] of [["2026-12-31", "December 31, 2026"], ["2027-01-09", "January 9, 2027"]]) for (const day of ["2027-01-10", "2028-05-01"]) {
+      const x = until("2027-01-09", "2027-01-09", checked);
+      expect(china(day, x)).toBe("By the notices we have read, the last of 178 exclusions ended on January 9, 2027. An extension can be printed a few days late. We still check your older entries against all of them and show you the official wording.");
+      expect(rulesExclusions(day, x)).toBe(`All 178 exclusions, taken from the official notices on ${said}. By those notices, the last of them ended on January 9, 2027. An extension can be printed a few days late.`);
+    }
+  });
+  it("says plainly that they ended once someone has looked again", () => {
+    const looked = until("2027-01-09", "2027-01-09", "2027-01-10");
+    expect(china("2027-01-11", looked)).toBe("The last of 178 exclusions ended on January 9, 2027. We still check your older entries against all of them and show you the official wording.");
+    expect(rulesExclusions("2027-01-11", looked)).toBe("All 178 exclusions, taken from the official notices on January 10, 2027. The last of them ended on January 9, 2027.");
   });
   it("follows the data when they are extended, or when only some are", () => {
     expect(china("2027-01-10", until("2027-04-09"))).toMatch(/^178 exclusions are in force through April 9, 2027\./);
@@ -53,5 +61,17 @@ describe("other dates and counts in the texts", () => {
     expect(text()).toContain("Up to 99 percent of some duties can come back for five years. We work out how much is worth asking about.");
     expect(text({ ...rules, ftaYears: 2, drawbackYears: 3, drawbackShare: 0.9 })).toMatch(/up to two years after import[^]*Up to 90 percent of some duties can come back for three years/);
     expect(refusalNext("FINAL LIQUIDATION")).toBe("It was liquidated more than 80 days ago. Keep it for the old-entry route under the December court order, and ask about a protest if it is inside 180 days.");
+  });
+});
+
+describe("the home page's table", () => {
+  const table = lookFor("2027-01-01", rules);
+  it("keeps the older China tariffs and the forced-labor tariffs apart", () => {
+    expect(table.find((r) => r.hts === "9903.88")!.law).toBe("China tariffs that began in 2018");
+    expect(table.find((r) => r.hts === "9903.05.20 to 9903.05.84")).toMatchObject({ law: "Forced-labor tariffs, since July 24, 2026", stamp: "Ask", question: true });
+  });
+  it("does not count a duty we only have a question about as one that can come back", () => {
+    expect(kindsLine(table)).toBe("Five kinds of duty can come back, each by its own route. About a sixth, ask your broker.");
+    expect(kindsLine(table.filter((r) => !r.question))).toBe("Five kinds of duty can come back, each by its own route.");
   });
 });

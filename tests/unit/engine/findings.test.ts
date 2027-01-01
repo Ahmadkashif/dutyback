@@ -128,7 +128,7 @@ describe("the ledger", () => {
 });
 
 describe("the rules file", () => {
-  it("gives every rule a source and a check date", () => { for (const f of facts) { expect(f.source.url, f.id).toMatch(/^https:/); expect(f.checked, f.id).toMatch(/^2026-/); } });
+  it("gives every rule a source and a check date", () => { for (const f of facts) { expect(f.source.url, f.id).toMatch(/^https:/); expect(f.checked, f.id).toMatch(/^202[67]-/); } });
   it("cites only rules that exist", () => { const ids = new Set(facts.map((f) => f.id)); const { findings } = buildLedger({ profile: { ...me, exported: { "9503000073": 10 } }, facts: {}, claims: [], entries: [entry(), entry(liquidated("2026-09-01")), entry(liquidated("2026-12-01")), entry({ rows: [row("9903.03.01", 5)] })] }, today, rules); for (const f of findings) for (const r of f.rules) expect(ids.has(r), r).toBe(true); });
   it("has all 178 exclusions the government says are in force", () => { expect(exclusions.items).toHaveLength(178); for (const x of exclusions.items) for (const c of x.codes) expect(c).toMatch(/^\d{4}\.\d{2}\.\d{4}$/); });
 });

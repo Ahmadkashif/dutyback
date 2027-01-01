@@ -1,5 +1,5 @@
 /**
- * 40 made-up entries, each worked out by hand from rules/rules.json before the program was run on it. "Today" is December 31, 2026.
+ * 42 made-up entries, each worked out by hand from rules/rules.json before the program was run on it. "Today" is December 31, 2026.
  * Rows are [tariff number, duty in dollars, line, origin]. `now` is the emergency duty that can be filed for today. `rest` is every item expected, as "route standing last-day amount".
  */
 export const TODAY = "2026-12-31";
@@ -46,8 +46,10 @@ export const cases: Case[] = [
   { what: "exclusion was already used", entered: "2026-06-01", status: "Unliquidated", rows: [["9903.88.03", 0], ["9903.88.69", 0], ["9403.99.5005", 0]], now: 0, rest: [] },
   { what: "right goods, wrong China list", entered: "2026-06-01", status: "Unliquidated", rows: [["9903.88.15", 480], ["9403.99.5005", 0]], now: 0, rest: [] },
   { what: "exclusion and emergency tariff on one entry", entered: "2026-02-12", status: "Extended", rows: [["9903.88.03", 1000], ["9903.01.24", 800], ["9403.99.5005", 0]], now: 800, rest: ["refund-now act - 800", "exclusion check - 1000"] },
+  { what: "exclusion fits, with the forced-labor tariff on top", entered: "2026-08-03", status: "Unliquidated", rows: [["9903.05.31", 800], ["9903.88.03", 1600], ["9403.99.5005", 0]], now: 0, rest: ["exclusion check 2027-05-29 1600"] },
   // Trade agreements
   { what: "Mexican shirts, within a year", entered: "2026-02-27", status: "Unliquidated", rows: [["6109.10.0012", 165, 1, "MX"]], now: 0, rest: ["agreement check 2027-02-27 165"] },
+  { what: "Mexican shirts with the forced-labor tariff, only ordinary duty counted", entered: "2026-08-20", status: "Unliquidated", rows: [["9903.05.55", 100], ["6109.10.0012", 165, 1, "MX"]], now: 0, rest: ["agreement check 2027-08-20 165"] },
   { what: "Mexican shirts, a year and a day ago", entered: "2025-12-30", status: "Extended", rows: [["6109.10.0012", 165, 1, "MX"]], now: 0, rest: ["agreement closed - 165"] },
   { what: "Korean goods with emergency tariff", entered: "2026-01-26", status: "Extended", rows: [["9903.02.56", 150], ["8516.60.4070", 40, 1, "KR"]], now: 150, rest: ["refund-now act - 150", "agreement check 2027-01-26 40"] },
   { what: "Australian goods, no late claim in the law", entered: "2026-05-04", status: "Unliquidated", rows: [["6109.10.0012", 165, 1, "AU"]], now: 0, rest: [] },
