@@ -4,7 +4,7 @@ import { product } from "@config";
 import { ShareSum } from "@/client/share";
 import { Site } from "@/product/shell";
 
-export const metadata: Metadata = { title: "Pricing", description: "Flat monthly prices for small importers. No share of your refund. 14 days free, no card." };
+export const metadata: Metadata = { title: "Pricing", description: `Flat monthly prices for small importers. No share of your refund. ${product.trialDays} days free, no card.` };
 const fits: Record<string, string> = { importer: "For one importer with a broker or two.", busy: "For a firm with entries every day, or a bookkeeper with several clients' reports." };
 export default function Page() {
   return (

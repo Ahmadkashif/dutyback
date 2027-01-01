@@ -2,7 +2,7 @@ import { authority, dots, dutyByAuthority, linesOf } from "./classify.ts";
 import { addDays, addWorkingDays, addYears, type Day, daysBetween, earlier, lastWeekday } from "./dates.ts";
 import { longDay, money } from "./format.ts";
 import { interest } from "./interest.ts";
-import { exclusions, type Rules } from "./rules.ts";
+import { exclusions, fact, type Rules } from "./rules.ts";
 import type { Claim, Entry, EntryFacts, Finding, Profile, Route, Standing } from "./types.ts";
 
 type Given = Partial<Finding> & Pick<Finding, "standing" | "title" | "next" | "amount" | "rules">;
@@ -100,7 +100,7 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
         add("refund-old", { ...base, warnings: [...warnings, "The government may still appeal the order for old entries."], standing: facts.openProtest ? "decide" : "act", title: "Emergency tariff refund on an old entry", next: facts.openProtest ? "Ask your broker whether to withdraw the open protest, then file." : "File a refund declaration in ACE, or send the file to the broker that filed the entry.", rules: ["class_order", "class_open", "class_appeal", "cape_who", "cape_ach"] });
       else
         add("refund-old", { ...base, warnings: [...warnings, "The government may still appeal the order for old entries."], standing: canProtest ? "decide" : "wait", title: "Old entry, covered by the December court order",
-          next: canProtest ? "Choose with a trade lawyer: wait for customs to open filing, or protest now as a backup. An open protest can block the refund declaration later." : `Get ready and wait. Customs is due to say by ${longDay(rules.classReadyBy)} that it can take this claim.`,
+          next: canProtest ? "Choose with a trade lawyer: wait for customs to open filing, or protest now as a backup. An open protest can block the refund declaration later." : `Get ready and wait. Customs ${today > rules.classReadyBy ? "was" : "is"} due to say by ${longDay(rules.classReadyBy)} that it can take this claim.${today > rules.classReadyBy ? " Ask your broker whether it has." : ""}`,
           who: canProtest ? "A trade lawyer or your broker" : "You or the broker that filed the entry", deadline: canProtest ? protestBy : null, deadlineWhy: canProtest ? `${rules.protestDays} days after liquidation on ${longDay(liq.date)}, the last day to protest` : null,
           rules: ["class_order", "class_program_by", "class_ready_by", "class_appeal", ...(canProtest ? ["protest_days", "cape_protest_block"] : []), "sue_years", "sue_tolled"] });
     }
@@ -111,7 +111,7 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
     const by = liq.date ? addDays(liq.date, rules.protestDays) : null;
     const late = by !== null && by < today;
     add("surcharge", { amount: duty.surcharge, lines: [], standing: late ? "closed" : by ? "decide" : "wait", title: "Temporary 10 percent surcharge, still in court",
-      next: late ? "The 180 days to protest have passed. Ask a trade lawyer if this amount matters to you." : by ? "Ask a trade lawyer whether to protest now to keep your place. Nothing is refunded yet." : "Nothing to file yet. We will show the protest date once the entry liquidates.",
+      next: late ? `The ${rules.protestDays} days to protest have passed. Ask a trade lawyer if this amount matters to you.` : by ? "Ask a trade lawyer whether to protest now to keep your place. Nothing is refunded yet." : "Nothing to file yet. We will show the protest date once the entry liquidates.",
       who: "A trade lawyer", deadline: late ? null : by, deadlineWhy: by ? `${rules.protestDays} days after liquidation on ${longDay(liq.date)}` : null, rules: ["s122_window", "s122_case", "protest_days"] });
   }
 
@@ -180,7 +180,7 @@ export function exclusionsFor(goods: string, dutyCode: string, entryDate: Day) {
 
 /** The words customs sends back, and what to do about each. */
 export const refusals: { match: RegExp; says: string; next: string }[] = [
-  { match: /final liquidation/i, says: "Entry summary is in final liquidation status", next: "It was liquidated more than 80 days ago. Keep it for the old-entry route under the December court order, and ask about a protest if it is inside 180 days." },
+  { match: /final liquidation/i, says: "Entry summary is in final liquidation status", next: `It was liquidated more than ${fact("cape_days").value} days ago. Keep it for the old-entry route under the December court order, and ask about a protest if it is inside ${fact("protest_days").value} days.` },
   { match: /no ieepa/i, says: "No IEEPA HTS on entry", next: "Customs sees no emergency tariff on it. Check the entry's tariff numbers with your broker." },
   { match: /protest/i, says: "Protest on entry", next: "Ask your broker whether to withdraw the protest, then file again." },
   { match: /drawback/i, says: "Entry on drawback", next: "Ask your broker whether the drawback claim already covers this duty." },

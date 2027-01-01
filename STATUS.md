@@ -3,7 +3,7 @@
 Dutyback, first version. Checked January 1, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 222 passed, 16 files.
+- Unit and API: 231 passed, 17 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -43,6 +43,11 @@ Also second-hand, not in that file:
 - The report is called ES-003, and its column names. Both come from guides. A real report must be tried.
 - The rejection messages in "What customs said", and our advice for each.
 - That the exclusion heading 9903.88.69 covers each listed tariff number the way we match it. We match on the tariff number and list, and always ask a person to compare the wording.
+
+## China tariff exclusions
+All 178 end on January 9, 2027. On January 1, 2027 we looked for a longer date and found none. We read the newest notice on govinfo.gov (91 FR 72610, November 10, 2026) and searched the Federal Register for later ones, including what is due to be printed on January 4. The last four extensions were printed from one to five days after the old end date, so look again every few days until January 15. README says what to change.
+
+Until someone changes the file, the home page and "The rules we use" say from January 10 that the exclusions ended. Goods entered from January 10 get no exclusion finding. Goods entered before keep theirs. `tests/unit/engine/words.test.ts` checks this.
 
 ## Not proven
 - In which time zone a customs deadline ends. None of our rules or their notes says it. So days left, and whether a deadline has passed, count from the later of today in the workspace and today in New York (`src/product/count-day.ts`). A user in Los Angeles sees a deadline close at 9 pm on its last day. Dates on letters, packs and claims go by the workspace's day. The page "The rules we use" says this too.

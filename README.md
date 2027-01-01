@@ -52,7 +52,7 @@ Each date and limit is one record in `rules/rules.json`, with its source link an
 | The court moves a date | `class_program_by`, `class_ready_by` |
 | A court settles when the two years to sue begin | `sue_years`, text |
 | New quarterly interest rates | `interest_rates` |
-| China tariff exclusions are extended | `rules/exclusions.json`, `through` |
+| China tariff exclusions are extended | `rules/exclusions.json`: `through`, `checked` and the newest source. If they just end, change nothing. The pages say so by themselves from the next day |
 
 `kind` is `official` when we read the official page, and `second-hand` when we could only read someone else's account of it. Change it to `official` after a person has checked it.
 
