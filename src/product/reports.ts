@@ -7,7 +7,7 @@ import { Oops } from "../server/errors.ts";
 import { assertRoom } from "../server/plans.ts";
 import type { Scoped } from "../server/scoped.ts";
 import type { Workspace } from "../server/workspace.ts";
-import { assertCanDelete } from "./finished.ts";
+import { askOwner, canDelete } from "./finished.ts";
 import { type EntryRow, entryRows, fromEntry, type ReportRow, rules, toEntry } from "./book.ts";
 
 const MAX_ROWS = 200_000;
@@ -59,6 +59,14 @@ export function store(ws: { id: string; data: Scoped; userName: string }, got: I
   })();
 }
 
+type Before = { added: string[]; changed: EntryRow[] };
+const addedBy = (data: Scoped, report: ReportRow) => (JSON.parse(report.before) as Before).added.flatMap((id) => data.find<EntryRow>("entry", id) ?? []);
+/** Why this person can't undo a report, or null when they can. */
+export function undoRefused(ws: Pick<Workspace, "id" | "data" | "role">, report: ReportRow): string | null {
+  const kept = addedBy(ws.data, report).find((e) => !canDelete(ws, e));
+  return kept ? `Undo would delete entry ${showEntry(kept.number)}, which has an answer on record. ${askOwner(ws, "undo this report")}` : null;
+}
+
 /** Puts every entry back as it was before the newest report. */
 export function undo(ws: Pick<Workspace, "id" | "data" | "role">, id: string): ReportRow {
   const { data } = ws;
@@ -66,13 +74,12 @@ export function undo(ws: Pick<Workspace, "id" | "data" | "role">, id: string): R
   if (report.undone_at) throw new Oops(409, "This report was already undone.");
   const newer = data.list<ReportRow>("report", { desc: true }).find((r) => !r.undone_at);
   if (newer && newer.id !== id) throw new Oops(409, `Undo the newer report first: ${newer.name}.`);
-  const before = JSON.parse(report.before) as { added: string[]; changed: EntryRow[] };
-  const added = before.added.flatMap((entry) => data.find<EntryRow>("entry", entry) ?? []);
-  for (const e of added) assertCanDelete(ws, e, `Undo would delete entry ${showEntry(e.number)}, which has an answer on record.`);
+  const refused = undoRefused(ws, report);
+  if (refused) throw new Oops(403, refused, "owner_only");
   return db().transaction(() => {
-    for (const e of added) data.remove("entry", e.id);
+    for (const e of addedBy(data, report)) data.remove("entry", e.id);
     // Whether customs ever answered is not part of the report, so Undo leaves that mark alone.
-    for (const { id: entry, finished_at: _, ...row } of before.changed) if (data.find("entry", entry)) data.update("entry", entry, row);
+    for (const { id: entry, finished_at: _, ...row } of (JSON.parse(report.before) as Before).changed) if (data.find("entry", entry)) data.update("entry", entry, row);
     return data.update<ReportRow>("report", id, { undone_at: new Date().toISOString() });
   })();
 }
