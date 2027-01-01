@@ -23,28 +23,29 @@ export function sampleRows(day: Day): string[][] {
     return number;
   };
   const cn = (goods: string, what: string, value: number, base: number, ...special: [string, number][]): Goods => ["CN", what, value, [...special, [goods, base]]];
-  const fent: [string, number] = ["9903.01.24", 20], recip: [string, number] = ["9903.01.25", 10], list3: [string, number] = ["9903.88.03", 25], list4: [string, number] = ["9903.88.15", 7.5];
+  // Emergency tariffs on Chinese goods: 20 percent, and 10 percent for goods entered from November 10, 2025.
+  const fent: [string, number] = ["9903.01.24", 20], fent10: [string, number] = ["9903.01.24", 10], recip: [string, number] = ["9903.01.25", 10], list3: [string, number] = ["9903.88.03", 25], list4: [string, number] = ["9903.88.15", 7.5];
   // Liquidated 74 days ago: six days left on the quick route.
-  entry("2025-12-12", "Liquidated", ago(74), [cn("9503.00.0073", "Wooden toy trains", 14300, 0, fent, recip)]);
-  entry("2025-12-20", "Liquidated", ago(61), [cn("9503.00.0073", "Wooden puzzles", 9850, 0, fent, recip), cn("4202.92.0807", "Toy storage bags", 3120, 17.6, fent, recip, list3)]);
-  entry("2026-01-06", "Liquidated", ago(33), [cn("9405.21.6010", "Desk lamps", 8240, 3.7, fent, recip, list3)]);
-  entry("2026-02-03", ...open("2026-02-03"), [cn("9503.00.0073", "Stacking blocks", 11700, 0, fent, recip)]);
-  entry("2026-02-11", "Extended", "", [["VN", "Children's chairs", 7600, [["9903.02.69", 20], ["9401.61.6011", 0]]]]);
+  entry("2025-12-12", "Liquidated", ago(74), [cn("9503.00.0073", "Wooden toy trains", 21450, 0, fent10, recip)]);
+  entry("2025-12-20", "Liquidated", ago(61), [cn("9503.00.0073", "Wooden puzzles", 14775, 0, fent10, recip), cn("4202.92.0807", "Insulated lunch bags", 4680, 7, fent10, recip, list3)]);
+  entry("2026-01-06", "Liquidated", ago(33), [cn("9405.21.6010", "Desk lamps", 12360, 6, fent10, recip, list3)]);
+  entry("2026-02-03", ...open("2026-02-03"), [cn("9503.00.0073", "Stacking blocks", 17550, 0, fent10, recip)]);
+  entry("2026-02-11", "Extended", "", [["VN", "Children's chairs", 7600, [["9903.02.69", 20], ["9401.69.6001", 0]]]]);
   // Liquidated long ago: the court's December order.
   entry("2025-03-14", "Liquidated", ago(293), [cn("9503.00.0073", "Wooden toy trains", 21600, 0, fent)]);
-  entry("2025-04-22", "Liquidated", ago(251), [cn("6302.60.0020", "Towels", 5230, 9.1, fent, recip, list4)]);
+  entry("2025-05-22", "Liquidated", ago(251), [cn("6302.60.0020", "Towels", 5230, 9.1, fent, recip, list4)]);
   entry("2025-08-28", "Liquidated", ago(128), [cn("9503.00.0073", "Toy kitchens", 16900, 0, fent, recip)]);
   // Another way in: an exclusion, a late trade agreement claim, a sum that is off, the surcharge.
-  entry(ago(205), "Unliquidated", "", [cn("9403.99.5005", "Chair parts", 6400, 0, list3)]);
+  entry(ago(205), "Unliquidated", "", [cn("9403.99.5005", "Crib liners", 6400, 0, list3)]);
   entry(ago(338), "Unliquidated", "", [["MX", "Cotton T-shirts", 8800, [["6109.10.0012", 16.5]]]]);
-  const wrong = entry(ago(160), "Unliquidated", "", [cn("9503.00.0073", "Puzzles", 5000, 0, list4)]);
+  const wrong = entry(ago(160), "Unliquidated", "", [cn("6302.60.0020", "Bath towels", 5000, 9.1, list4)]);
   for (const r of out) if (r[0] === wrong && r[5] === "9903.88.15") r[6] = "1250.00";
-  entry("2026-04-09", "Liquidated", ago(12), [["VN", "Children's chairs", 9100, [["9903.03.01", 10], ["9401.61.6011", 0]]]]);
+  entry("2026-04-09", "Liquidated", ago(12), [["VN", "Children's chairs", 9100, [["9903.03.01", 10], ["9401.69.6001", 0]]]]);
   // Not yours to claim.
-  entry("2026-01-19", ...open("2026-01-19"), [cn("9503.00.0073", "Sent by courier, courier is importer", 640, 0, fent, recip)], { importer: "98-7654321", filer: "Q42" });
+  entry("2026-01-19", ...open("2026-01-19"), [cn("9503.00.0073", "Sent by courier, courier is importer", 960, 0, fent10, recip)], { importer: "98-7654321", filer: "Q42" });
   // Already claimed.
-  entry("2026-01-27", ...open("2026-01-27"), [cn("9503.00.0073", "Dolls' houses", 12800, 0, fent, recip)]);
-  entry("2025-12-02", ...open("2025-12-02"), [cn("9503.00.0073", "Wooden cars", 4900, 0, fent, recip)]);
+  entry("2026-01-27", ...open("2026-01-27"), [cn("9503.00.0073", "Dolls' houses", 19200, 0, fent10, recip)]);
+  entry("2025-12-02", ...open("2025-12-02"), [cn("9503.00.0073", "Wooden cars", 7350, 0, fent10, recip)]);
   return out;
 }
 
