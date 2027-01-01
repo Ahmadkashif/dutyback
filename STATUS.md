@@ -3,7 +3,7 @@
 Dutyback, first version. Checked January 1, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 277 passed, 19 files.
+- Unit and API: 296 passed, 19 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -99,9 +99,12 @@ The same test checks that each sample line has every special tariff that was in 
 - The last two digits of each goods number.
 - That China list 3 still covers desk lamps and crib liners. It names them by their numbers from before 2022, 9405.20.60 and 9403.90.60.
 
-Customs closes an entry within a year, unless it is extended. The sample keeps to that through February 8, 2027. The emergency tariffs ended on February 23, 2026, so entries that paid them can't keep moving with today. After that day the sample still works and its rates stay right, but these entries would show a closing date that is too late:
-- From February 9, 2027: 8SP-0004103-1 and the courier's entry. Later in February: 8SP-0004114-8, 8SP-0004102-4, 8SP-0004104-8, 8SP-0004101-7 and 8SP-0004115-5. From March 14: 8SP-0004108-6.
-- Later entry dates, up to February 23, 2026, would carry the sample to mid-March 2027. From mid-May 2027 no entry that isn't extended can be both true and inside the 80 days to file. The sample needs a new story before then.
+Customs closes an entry within a year, unless it extends it. The emergency tariffs ended on February 23, 2026, so entries that paid them can't keep moving with today. From February 9, 2027 the first of them close after more than a year. Each such entry is "Extended" in an older report and "Liquidated" in the newest one, and has the note "Customs extended this entry before it closed it." No sample entry closes more than four years after it was entered. `tests/api/sample.test.ts` checks this for 15 days through December 2027.
+- From February 9: 8SP-0004103-1 and the courier's entry. Later in February: 8SP-0004114-8, 8SP-0004102-4, 8SP-0004104-8, 8SP-0004101-7 and 8SP-0004115-5.
+- From March 14: 8SP-0004108-6. It closed before the older report was made, so from that day there is a third report, 300 days old. 8SP-0004107-9 joins it from May 19, and 8SP-0004106-2 from June 4.
+- From April 22: 8SP-0004112-4, the entry with the 2026 surcharge.
+- By mid-March nearly every refund entry in the sample was extended. At a real importer most are not. The sample could do with a new story by then.
+- The made-up report that people can download is only the newest one. It shows when an entry closed, not that it was extended before.
 
 ## No share links
 `src/product/shares.ts` is empty on purpose. The papers hold money and importer numbers, so they are downloaded and sent by the user, not opened by a link.
