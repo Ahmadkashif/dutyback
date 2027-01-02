@@ -14,7 +14,8 @@ import { Site } from "@/product/shell";
 import { SlipRow } from "@/product/view";
 
 export const metadata: Metadata = { title: "How it works", description: "Follow one customs entry from the report to the refund: load the report, see the last day, check it, send the papers, track the money." };
-export const revalidate = 3600;
+/** Made for each visit, so that the day and every text that depends on it are never old. */
+export const dynamic = "force-dynamic";
 export default function Page() {
   const day = publicDay(), rows = sampleRows(day), number = rows[1][0];
   const { entries } = importRows(rows, { asOf: day }), entry = entries.find((e) => e.number === number)!;

@@ -1,9 +1,9 @@
 # Status
 
-Dutyback, first version. Checked January 1, 2027. Port 5234.
+Dutyback, first version. Checked January 2, 2027. Port 5234.
 
 ## Tests
-- Unit and API: 296 passed, 19 files.
+- Unit and API: 343 passed, 20 files.
 - Browser: 16 passed, 8 journeys on laptop and phone. One of them checks that the menu takes one row.
 - `npm audit`: 0 known problems.
 
@@ -45,9 +45,12 @@ Also second-hand, not in that file:
 - That the exclusion heading 9903.88.69 covers each listed tariff number the way we match it. We match on the tariff number and list, and always ask a person to compare the wording.
 
 ## China tariff exclusions
-All 178 end on January 9, 2027. On January 1, 2027 we looked for a longer date and found none. We read the newest notice on govinfo.gov (91 FR 72610, November 10, 2026) and searched the Federal Register for later ones, including what is due to be printed on January 4. The last four extensions were printed from one to five days after the old end date, so look again every few days until January 15. README says what to change.
+All 178 end on January 9, 2027. On January 2, 2027 we looked for a longer date and found none: the Federal Register has nothing on them after 91 FR 72610 of November 10, 2026, and nothing is waiting to be printed. The last four extensions were printed from one to five days after the old end date, so look again every few days until January 15. README says what to change.
 
-Until someone changes the file, the home page and "The rules we use" say from January 10 that the last exclusions ended by the notices we have read, and that an extension can be printed a few days late. Once `checked` in `rules/exclusions.json` is a day after the end, they say plainly that the exclusions ended. Goods entered from January 10 get no exclusion finding. Goods entered before keep theirs. `tests/unit/engine/words.test.ts` checks this.
+The pages work out their words from the day of each visit, so nobody has to change them on January 10. From then on the home page and "The rules we use" say that the last exclusions ended by the notices we have read, and that an extension can be printed a few days late. Once `checked` in `rules/exclusions.json` is a day after the end, they say plainly that the exclusions ended. Goods entered before the end keep their finding. For goods entered after it, while nobody has looked since the end, the entry shows a question and no sum: was the exclusion extended? `tests/unit/engine/words.test.ts` checks this on dates before and after.
+
+## Whose importer number
+A report can name more than one importer, most often a courier. While the workspace has no number of its own and the report names more than one, nothing counts as money to file. The ledger asks "Which importer number is yours?" and lists the numbers. Days that run out, such as the 80 days for the emergency tariffs, still show. With one number in the report, its entries count and the ledger says that the number was taken as yours. An entry without any importer number counts as yours too. `tests/unit/engine/importers.test.ts` checks this.
 
 ## Forced-labor tariffs of July 24, 2026
 They have their own group: 9903.05.20 to 9903.05.84, read in the notice (91 FR 47318) on January 1, 2027. 9903.05.85 to 9903.06.21 are exemptions and show as "Other special tariff".
@@ -99,12 +102,9 @@ The same test checks that each sample line has every special tariff that was in 
 - The last two digits of each goods number.
 - That China list 3 still covers desk lamps and crib liners. It names them by their numbers from before 2022, 9405.20.60 and 9403.90.60.
 
-Customs closes an entry within a year, unless it extends it. The emergency tariffs ended on February 23, 2026, so entries that paid them can't keep moving with today. From February 9, 2027 the first of them close after more than a year. Each such entry is "Extended" in an older report and "Liquidated" in the newest one, and has the note "Customs extended this entry before it closed it." No sample entry closes more than four years after it was entered. `tests/api/sample.test.ts` checks this for 15 days through December 2027.
-- From February 9: 8SP-0004103-1 and the courier's entry. Later in February: 8SP-0004114-8, 8SP-0004102-4, 8SP-0004104-8, 8SP-0004101-7 and 8SP-0004115-5.
-- From March 14: 8SP-0004108-6. It closed before the older report was made, so from that day there is a third report, 300 days old. 8SP-0004107-9 joins it from May 19, and 8SP-0004106-2 from June 4.
-- From April 22: 8SP-0004112-4, the entry with the 2026 surcharge.
-- By mid-March nearly every refund entry in the sample was extended. At a real importer most are not. The sample could do with a new story by then.
-- The made-up report that people can download is only the newest one. It shows when an entry closed, not that it was extended before.
+The sample shows less to file than a new account with the same report, because two of its entries are claimed already. The ledger says so, with both sums. `tests/api/sample.test.ts` compares the two.
+
+Customs closes an entry within a year, unless it extends it. The emergency tariffs ended on February 23, 2026, so entries that paid them can't keep moving with today. The story follows the date by itself. The entries that wait for a claim are ones that customs extended and closed a short while ago, and the others closed at the end of their year. The test checks this on days through November 30, 2029. After that, entries would close more than four years after they were entered, which the law doesn't allow, and the sample needs a new story.
 
 ## No share links
 `src/product/shares.ts` is empty on purpose. The papers hold money and importer numbers, so they are downloaded and sent by the user, not opened by a link.

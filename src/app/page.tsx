@@ -12,7 +12,8 @@ import { sampleRows } from "@/product/seed";
 import { SiteFoot, SiteHead } from "@/product/shell";
 import { SlipRow } from "@/product/view";
 
-export const revalidate = 3600;
+/** Made for each visit, so that the day and every text that depends on it are never old. */
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   const day = publicDay(), form = lookFor(day, rules);

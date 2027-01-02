@@ -7,10 +7,20 @@ import type { Claim, Entry, EntryFacts, Finding, Profile, Route, Standing } from
 
 type Given = Partial<Finding> & Pick<Finding, "standing" | "title" | "next" | "amount" | "rules">;
 /** Deadlines count from `today`. `here` is the day for the person who uses it, for interest and for days since a claim. It is the same as `today` unless it is given. */
-export type Context = { today: Day; here?: Day; rules: Rules; profile: Profile; facts?: EntryFacts; claims?: Claim[] };
+export type Context = { today: Day; here?: Day; rules: Rules; profile: Profile; facts?: EntryFacts; claims?: Claim[]; /** See `mustAsk`. */ askImporter?: boolean };
 
 const importerKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^0+/, "");
 export const isMine = (importer: string | null, profile: Profile) => !profile.importers.length || !importer || profile.importers.some((i) => importerKey(i) === importerKey(importer));
+
+/** The importer numbers on these entries, the most frequent first. */
+export function importersSeen(entries: Pick<Entry, "importer">[]): { number: string; entries: number }[] {
+  const seen = new Map<string, { number: string; entries: number }>();
+  for (const { importer } of entries) if (importer) { const k = importerKey(importer), s = seen.get(k); if (s) s.entries++; else seen.set(k, { number: importer, entries: 1 }); }
+  return [...seen.values()].sort((a, b) => b.entries - a.entries || a.number.localeCompare(b.number));
+}
+/** The entries name more than one importer, and nobody has said which one is the user. Until then no named entry counts as theirs. */
+export const mustAsk = (entries: Pick<Entry, "importer">[], profile: Profile) => !profile.importers.length && importersSeen(entries).length > 1;
+const unsettled = (e: Entry, ctx: Context) => !!ctx.askImporter && !!e.importer;
 
 /** Where the entry stands today, with the date the law would have liquidated it if the report is old. */
 export function liquidationToday(e: Entry, today: Day, rules: Rules) {
@@ -67,19 +77,28 @@ function leftOut(lines: Line[], entryDate: Day, rules: Rules): { says: string; c
     ...(on.has("other-special") ? [{ covers: "unsaid" as const, says: "Another special tariff is left out. Ask a drawback broker whether it can come back." }] : []),
   ];
 }
+/** Extensions are printed after the old end date. Until someone has looked after that date, an entry made later gets a question, not silence. */
+function endedFor(e: Entry, lines: Line[], today: Day, rules: Rules, x = exclusions): string[] {
+  const fix = correctionDeadline(e, today, rules);
+  if (fix && fix.day < today) return [];
+  const ends = lines.flatMap((l) => l.goods ? l.rows.filter((r) => r.duty > 0).flatMap((r) => x.items.filter((i) => i.codes.some((c) => c.replaceAll(".", "") === l.goods!.hts) && i.duty.includes(dots(r.hts))).map((i) => x.headings[i.heading].through)) : []).sort();
+  const end = ends.at(-1);
+  return end && end < e.entryDate! && x.checked <= end ? [`A China tariff exclusion for this tariff number ended on ${longDay(end)}, by the notices we have read. An extension can be printed a few days late. Ask your broker whether there is one.`] : [];
+}
 /** The same questions for an entry where no claim is listed that could carry them, because no other duty was paid. */
-export function questionsOn(e: Entry, findings: Finding[], { today, rules, profile }: Context): string[] {
-  if (!e.entryDate || !isMine(e.importer, profile)) return [];
+export function questionsOn(e: Entry, findings: Finding[], ctx: Context): string[] {
+  const { today, rules, profile } = ctx;
+  if (!e.entryDate || unsettled(e, ctx) || !isMine(e.importer, profile)) return [];
   const without = (route: Route) => (l: Line) => !findings.some((f) => f.route === route && f.lines.includes(l.line)), lines = linesOf(e);
   const free = addYears(e.entryDate, rules.ftaYears) >= today ? lines.filter(without("agreement")).flatMap((l) => forcedFree(l, rules) ?? []) : [];
   const sent = addYears(e.entryDate, rules.drawbackYears) >= today ? lines.filter((l) => l.goods && profile.exported[l.goods.hts] > 0).filter(without("drawback")) : [];
-  return [...[...new Set(free)].map((id) => askForced[id]), ...leftOut(sent, e.entryDate, rules).filter((x) => x.covers === "yes").map((x) => x.says.replace(apart, ""))];
+  return [...endedFor(e, lines, today, rules), ...[...new Set(free)].map((id) => askForced[id]), ...leftOut(sent, e.entryDate, rules).filter((x) => x.covers === "yes").map((x) => x.says.replace(apart, ""))];
 }
 
 /** Everything one entry may be owed, with the last day for each. */
 export function findingsFor(e: Entry, ctx: Context): Finding[] {
   const { today, rules, profile } = ctx, here = ctx.here ?? today;
-  const facts = ctx.facts ?? {};
+  const facts = ctx.facts ?? {}, ask = unsettled(e, ctx), mine = !ask && isMine(e.importer, profile);
   const out: Finding[] = [];
   const liq = liquidationToday(e, today, rules);
   const duty = dutyByAuthority(e, rules);
@@ -109,7 +128,11 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
     if (profile.bankReady !== "yes") warnings.push(profile.bankReady === "no" ? "Your bank details are not set up with customs. The refund will be held until they are." : "Check that your bank details are set up with customs. Refunds without them are held.");
     const otherFix = correctionsOn(e, rules).length > 0;
     if (otherFix && !liq.isFinal) warnings.push("Fix the other mistakes on this entry first. After customs accepts the refund declaration, corrections must wait until it liquidates.");
-    if (!isMine(e.importer, profile))
+    if (ask) {
+      const limit = [rules.capeDays, ...(rules.classOpen ? [] : [rules.protestDays])].find((n) => !!liq.date && addDays(liq.date, n) >= today), last = limit ? addDays(liq.date!, limit) : null;
+      add("refund-check", { ...base, warnings, standing: "check", title: "Is this importer number yours?", next: `The importer on this entry is ${e.importer}. Say whether that is you. If a courier or a supplier was the importer, only they or their broker can file.`, who: "You",
+        deadline: last, deadlineWhy: last ? `${limit} days after liquidation on ${longDay(liq.date)}` : null, rules: ["cape_who"] });
+    } else if (!mine)
       add("refund-check", { ...base, warnings, standing: "check", title: "Another company is the importer of record", next: `Ask the importer on this entry (${e.importer}) to claim and pass the refund to you. Only they or their broker can file.`, who: "The importer on the entry", rules: ["cape_who"] });
     else if (facts.onDrawback)
       add("refund-check", { ...base, warnings, standing: "check", title: "On a drawback claim", next: "Ask your broker whether the drawback claim already covers this duty. Customs refuses a refund declaration for an entry on drawback.", who: "Your broker", rules: ["cape_drawback_block"] });
@@ -142,7 +165,7 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
   }
 
   // 2. The temporary surcharge. In court, no refund process.
-  if (duty.surcharge > 0 && isMine(e.importer, profile)) {
+  if (duty.surcharge > 0 && mine) {
     const by = liq.date ? addDays(liq.date, rules.protestDays) : null;
     const late = by !== null && by < today;
     add("surcharge", { amount: duty.surcharge, lines: [], standing: late ? "closed" : by ? "decide" : "wait", title: "Temporary 10 percent surcharge, still in court",
@@ -154,7 +177,7 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
   const fixable = !!fix && fix.day >= today;
   const how = (f: NonNullable<typeof fix>) => (f.route === "correct" ? "file a correction" : "file a protest");
   const fixPart = fix ? { deadline: fixable ? fix.day : null, deadlineWhy: fix.why, estimated: fix.estimated } : { warnings: ["We can't work out the last day to fix this entry. Ask your broker for its liquidation status."] };
-  if (isMine(e.importer, profile)) {
+  if (mine) {
     // 3. Product exclusions from the China tariffs, and 4. sums that don't add up.
     for (const c of correctionsOn(e, rules)) {
       const standing: Standing = fix && !fixable ? "closed" : "check";
@@ -169,10 +192,10 @@ export function findingsFor(e: Entry, ctx: Context): Finding[] {
       for (const l of lines) {
         const g = l.goods;
         if (!g?.origin || !rules.fta[g.origin] || g.duty <= 0 || g.claim) continue;
-        const late = by < today, ask = late ? null : forcedFree(l, rules);
+        const late = by < today, also = late ? null : forcedFree(l, rules);
         add("agreement", { amount: g.duty, lines: [l.line], standing: late ? "closed" : "check", title: `${rules.fta[g.origin]} rate may not have been claimed`,
           next: late ? "The one year to claim has passed." : "Ask your supplier for a certificate of origin. If the goods qualify, your broker can claim the duty back.", who: "Your supplier, then your broker", deadline: late ? null : by, deadlineWhy: `1 year after import on ${longDay(e.entryDate)}`,
-          warnings: ["Coming from the country is not enough. The goods must meet the agreement's origin rules.", ...(ask ? [askForced[ask] + apart] : [])], rules: ["fta_years", "fta_countries", ...(ask ? [ask] : [])] }, `:${l.line}`);
+          warnings: ["Coming from the country is not enough. The goods must meet the agreement's origin rules.", ...(also ? [askForced[also] + apart] : [])], rules: ["fta_years", "fta_countries", ...(also ? [also] : [])] }, `:${l.line}`);
       }
 
       // 6. Drawback on goods that left the country again.

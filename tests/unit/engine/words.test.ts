@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { correctionsOn, findingsFor, refusalNext } from "@/engine/findings";
+import { correctionsOn, findingsFor, questionsOn, refusalNext } from "@/engine/findings";
 import { exclusions, readRules } from "@/engine/rules";
 import { exclusionsNow, kindsLine, lookFor, rulesExclusions } from "@/product/look-for";
 import { entry, me, row } from "./build";
@@ -10,7 +10,7 @@ const until = (through: string, other = through, checked = exclusions.checked): 
 describe("what the pages say about the China tariff exclusions", () => {
   it("names the number and the last day while they are in force", () => {
     for (const day of ["2027-01-01", "2027-01-09"]) expect(china(day)).toBe("178 exclusions are in force through January 9, 2027. We check your tariff numbers against all of them and show you the official wording.");
-    expect(rulesExclusions("2027-01-09")).toBe("All 178 exclusions in force through January 9, 2027, taken from the official notices on December 31, 2026.");
+    expect(rulesExclusions("2027-01-09")).toBe("All 178 exclusions in force through January 9, 2027, taken from the official notices on January 2, 2027.");
   });
   it("is careful after the last day, until someone has looked again", () => {
     for (const [checked, said] of [["2026-12-31", "December 31, 2026"], ["2027-01-09", "January 9, 2027"]]) for (const day of ["2027-01-10", "2028-05-01"]) {
@@ -37,6 +37,14 @@ describe("an exclusion that ended", () => {
   const routes = (entryDate: string) => findingsFor(e(entryDate), { today: "2027-02-01", rules, profile: me, facts: undefined, claims: undefined }).map((f) => f.route);
   it("is offered for goods entered on its last day", () => expect(routes("2027-01-09")).toEqual(["exclusion"]));
   it("is not offered for goods entered later", () => { for (const day of ["2027-01-10", "2027-01-31"]) expect(routes(day)).toEqual([]); });
+  it("asks about an extension for goods entered later, until someone has looked again", () => {
+    const ask = (entryDate: string, more = {}) => questionsOn(entry({ entryDate, asOf: "2027-02-01", rows: [row("9903.88.03", 1600), row("9403.99.5005", 0)], ...more }), [], { today: "2027-02-01", rules, profile: me });
+    for (const day of ["2027-01-10", "2027-01-31"]) expect(ask(day)).toEqual(["A China tariff exclusion for this tariff number ended on January 9, 2027, by the notices we have read. An extension can be printed a few days late. Ask your broker whether there is one."]);
+    expect(ask("2027-01-09")).toEqual([]);
+    expect(ask("2027-01-10", { rows: [row("9903.88.03", 1600), row("9503.00.0073", 0)] })).toEqual([]);
+    const was = exclusions.checked;
+    try { exclusions.checked = "2027-01-10"; expect(ask("2027-01-10")).toEqual([]); } finally { exclusions.checked = was; }
+  });
   it("is never offered for any of the tariff numbers on the list", () => {
     for (const x of exclusions.items) for (const code of x.codes) for (const duty of x.duty)
       expect(correctionsOn(entry({ entryDate: "2027-01-10", rows: [row(duty, 1600), row(code, 0)] }), rules).filter((c) => c.route === "exclusion"), `${code} ${duty}`).toEqual([]);

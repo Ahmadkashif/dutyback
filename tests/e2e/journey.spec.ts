@@ -36,8 +36,18 @@ test("from sign-up to refund file, then invite, reset, export and delete", async
   await expect(page.getByRole("heading", { name: "Add your customs entries" })).toBeVisible();
   await loadReport(page);
 
-  await page.getByRole("link", { name: "Answer them" }).click();
-  await page.getByLabel("Your importer numbers").fill("12-3456789");
+  // The report names a courier too. Nothing counts as theirs to file before they say which number is theirs.
+  const first = page.locator(".figures dd").first(), whose = page.getByRole("region", { name: "Which importer number is yours?" });
+  await expect(first).toHaveText("$0");
+  await checkPage(page);
+  await whose.getByRole("button", { name: "These are mine" }).click();
+  await expect(whose.getByRole("alert")).toHaveText("Tick at least one number.");
+  await whose.getByRole("checkbox", { name: "12-3456789, on 14 entries" }).check();
+  await whose.getByRole("button", { name: "These are mine" }).click();
+  await expect(whose).toHaveCount(0);
+  await expect(first).toHaveText("$20,993");
+  await page.goto("/app/details");
+  await expect(page.getByLabel("Your importer numbers")).toHaveValue("12-3456789");
   await page.getByLabel("Are your bank details set up").selectOption("yes");
   await page.getByRole("button", { name: "Save details" }).click();
   await expect(page.getByRole("status").filter({ hasText: /saved/i })).toBeVisible();
@@ -158,6 +168,7 @@ test("try the sample without an account", async ({ page }) => {
   await page.waitForURL("**/app");
   await expect(page.getByText("This is sample data")).toBeVisible();
   await expect(page.getByRole("link", { name: "8SP-0004101-7" })).toBeVisible();
+  await expect(page.getByText(/^This sample has already claimed 2 entries for \$5,310\. That is why it shows \$15,683 to file now, on 5 entries\. A new account that loads the same report starts with \$20,993, on 7 entries\.$/)).toBeVisible();
   for (const path of ["/app?show=all", "/app/import", "/app/entries/new", "/app/packs", "/app/details", "/app/history"]) { await page.goto(path); await checkPage(page); }
   // Finished papers are there to open.
   await openMenu(page);

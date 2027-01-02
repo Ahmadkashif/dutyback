@@ -1,6 +1,6 @@
 import { dutyByAuthority, noDuty } from "./classify.ts";
 import type { Day } from "./dates.ts";
-import { type Context, findingsFor } from "./findings.ts";
+import { type Context, findingsFor, mustAsk } from "./findings.ts";
 import type { Rules } from "./rules.ts";
 import type { Authority, Claim, Entry, EntryFacts, Finding, Profile, Standing } from "./types.ts";
 
@@ -12,7 +12,8 @@ const order: Standing[] = ["act", "late", "rejected", "decide", "check", "wait",
 export function buildLedger(book: Book, today: Day, rules: Rules, here = today): { findings: Finding[]; totals: Totals } {
   const byEntry = new Map<string, Claim[]>();
   for (const c of book.claims) byEntry.set(c.entry, [...(byEntry.get(c.entry) ?? []), c]);
-  const findings = book.entries.flatMap((e) => findingsFor(e, { today, here, rules, profile: book.profile, facts: book.facts[e.number], claims: byEntry.get(e.number) } satisfies Context));
+  const askImporter = mustAsk(book.entries, book.profile);
+  const findings = book.entries.flatMap((e) => findingsFor(e, { today, here, rules, profile: book.profile, facts: book.facts[e.number], claims: byEntry.get(e.number), askImporter } satisfies Context));
   const live = (f: Finding) => !["filed", "paid", "closed"].includes(f.standing);
   findings.sort((a, b) => +live(b) - +live(a) || (a.actBy ?? "9999").localeCompare(b.actBy ?? "9999") || order.indexOf(a.standing) - order.indexOf(b.standing) || b.amount - a.amount || a.key.localeCompare(b.key));
   const paidDuty = noDuty();
