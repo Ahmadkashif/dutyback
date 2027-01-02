@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { addDays, addYears } from "@/engine/dates";
 import { importRows } from "@/engine/import";
 import { buildLedger } from "@/engine/ledger";
-import { rules } from "@/product/book";
-import { olderReports, sampleRows } from "@/product/seed";
+import { beforeClaims, openBook, rules } from "@/product/book";
+import { olderReport, sampleCsv, sampleRows } from "@/product/seed";
 import { db } from "@/server/db";
+import { scoped } from "@/server/scoped";
 import { Browser, signUp } from "./helpers";
 
 test("the sample has finished papers, files and a history to open", async () => {
@@ -53,7 +54,7 @@ const goods: Record<string, [rate: number, list: string]> = {
   "9503.00.0073": [0, ""], "4202.92.0807": [7, "9903.88.03"], "9405.21.6010": [6, "9903.88.03"], "9403.99.5005": [0, "9903.88.03"],
   "6302.60.0020": [9.1, "9903.88.15"], "9401.69.6001": [0, ""], "6109.10.0012": [16.5, "9903.88.15"],
 };
-const later = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"], days = ["2027-01-01", "2027-01-05", "2027-01-20", "2027-02-08"];
+const later = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31", "2028-03-28", "2028-03-29", "2028-03-30", "2028-07-04", "2029-01-15", "2029-11-30"], days = ["2027-01-01", "2027-01-05", "2027-01-20", "2027-02-08"];
 
 test.each([...days, ...later])("on %s every sample line has each duty that was in force on its entry date, and no other", (day) => {
   const lines = new Map<string, string[][]>();
@@ -72,7 +73,7 @@ test.each([...days, ...later])("on %s every sample line has each duty that was i
 // Customs has a year to close an entry. It can extend that, to four years after entry at most. Emergency tariffs ended on February 23, 2026, so those entries get older than a year.
 const NOTE = "Customs extended this entry before it closed it.", turning = ["2027-02-09", "2027-02-18", "2027-03-13", "2027-03-14", "2027-04-22", "2027-05-18", "2027-06-04"];
 test.each([...days, ...turning, ...later])("on %s a sample entry closes after more than a year only if an older report says Extended", (day) => {
-  const older = olderReports(day), before = new Map(older.flatMap((o) => o.rows.slice(1).map((r) => [r[0], { status: r[12], asOf: addDays(day, -o.ago), entered: r[1] }])));
+  const o = olderReport(day), before = new Map(o.rows.slice(1).map((r) => [r[0], { status: r[12], asOf: addDays(day, -o.ago), entered: r[1] }]));
   const wrong: string[] = [], long = new Set<string>();
   for (const r of sampleRows(day).slice(1)) {
     const end = r[13] || day;
@@ -85,15 +86,19 @@ test.each([...days, ...turning, ...later])("on %s a sample entry closes after mo
   expect([...new Set(wrong)]).toEqual([]);
   // No entry is called extended without need, and none stays open for more than a year.
   expect([...before].filter(([, x]) => x.status === "Extended").map(([n]) => n).sort()).toEqual([...long].sort());
+  // Most refund entries closed within their year, as they do at a real importer.
+  const closed = new Set(sampleRows(day).slice(1).filter((r) => r[12] === "Liquidated").map((r) => r[0]));
+  expect(long.size).toBeLessThanOrEqual(Math.ceil(closed.size / 2) + 1);
   for (const [n, x] of before) expect(x.status === "Extended" || x.asOf <= addYears(x.entered, 1), n).toBe(true);
 });
 test.each([...days, "2026-12-31"])("on %s the older report still has two entries and no extension", (day) => {
-  expect(olderReports(day).map((o) => [o.ago, o.name, new Set(o.rows.slice(1).map((r) => `${r[0]} ${r[12]}`)).size, o.rows.some((r) => r[12] === "Extended")])).toEqual([[106, "es003-first-two-entries.csv", 2, false]]);
+  const o = olderReport(day);
+  expect([o.ago, o.name, new Set(o.rows.slice(1).map((r) => `${r[0]} ${r[12]}`)).size, o.rows.some((r) => r[12] === "Extended")]).toEqual([106, "es003-first-two-entries.csv", 2, false]);
 });
 
 describe("a sample workspace opened later in 2027", () => {
   afterEach(() => void vi.useRealTimers());
-  test.each([["2027-02-08", 0, 2], ["2027-02-09", 2, 2], ["2027-03-14", 8, 3]])("on %s has the note on %i entries and %i reports", async (day, noted, reports) => {
+  test.each([["2027-02-08", 0], ["2027-02-09", 1], ["2027-03-14", 5], ["2028-09-01", 7]])("on %s has the note on %i entries", async (day, noted) => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${day}T17:00:00Z`) });
     db().exec("delete from entry; delete from report; delete from pack; delete from claim");
     await new Browser().ok("POST", "/api/sample");
@@ -102,7 +107,7 @@ describe("a sample workspace opened later in 2027", () => {
     const long = rows.filter((r) => r.liquidation === "liquidated" && r.liquidation_date! > addYears(r.entry_date, 1));
     expect(long).toHaveLength(noted);
     for (const r of rows) expect(r.note, r.number).toBe(long.includes(r) ? NOTE : "");
-    expect(db().prepare("select count(*) n from report").get()).toEqual({ n: reports });
+    expect(db().prepare("select count(*) n from report").get()).toEqual({ n: 2 });
     const first = db().prepare("select items from pack order by made_on").get() as { items: string };
     expect(JSON.parse(first.items).map((i: { entry: { number: string } }) => i.entry.number).sort()).toEqual(["8SP00041148", "8SP00041155"]);
   });
@@ -114,4 +119,36 @@ test.each([...days, ...later])("on %s the sample shows an exclusion, a trade agr
   const other = findings.filter((f) => !f.route.startsWith("refund"));
   expect(other.map((f) => `${f.entry.slice(0, 10)} ${f.route} ${f.standing} ${f.amount / 100}`).sort()).toEqual(["8SP0004109 exclusion check 1600", "8SP0004110 agreement check 1452", "8SP0004111 correct check 875", "8SP0004112 surcharge decide 910"]);
   for (const f of other) expect(f.deadline! >= day, `${f.entry} ${f.route}`).toBe(true);
+});
+
+// The trains, the puzzles and the lamps keep their dates, whatever the day is. What is not held open turns into an old entry, as at a real importer.
+test.each([...days, ...turning, ...later])("on %s the sample has money to file now with a closing date, an old entry and money to decide on", (day) => {
+  const { entries } = importRows(sampleRows(day), { asOf: day });
+  const { findings, totals } = buildLedger({ entries, profile: { importers: ["12-3456789"], corporation: true, bankReady: "unknown", ownLawsuit: false, exported: {} }, facts: {}, claims: [] }, day, rules);
+  expect(totals.paidDuty.emergency).toBe(3_214_400);
+  expect(findings.filter((f) => f.standing === "act" && f.actBy).length).toBeGreaterThanOrEqual(5);
+  expect(findings.find((f) => f.entry === "8SP00041017")).toMatchObject({ amount: 429_000, standing: "act", deadline: addDays(day, 6) });
+  expect(findings.some((f) => f.route === "refund-old")).toBe(true);
+  expect(findings.some((f) => f.standing === "decide")).toBe(true);
+});
+
+describe("the sample beside a new account with the same report", () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-05T17:00:00Z") }));
+  afterEach(() => void vi.useRealTimers());
+  test("the new account is asked whose number it is, and then the sample's own sentence gives its sums", async () => {
+    const p = await signUp();
+    const form = new FormData(); form.set("asOf", "2027-01-05"); form.set("save", "1"); form.set("file", new File([sampleCsv("2027-01-05")], "es-003.csv"));
+    await p.ok("POST", "/api/reports", form);
+    const book = () => openBook({ id: p.ws, data: scoped(p.ws) });
+    expect(book()).toMatchObject({ ask: true, totals: { fileNow: 0, nextDate: "2027-01-11" }, importers: [{ number: "12-3456789", entries: 14 }, { number: "98-7654321", entries: 1 }] });
+    await p.ok("PUT", "/api/profile", { importers: ["12-3456789"], corporation: true, bankReady: "unknown", ownLawsuit: false, exported: {} });
+    expect(book()).toMatchObject({ ask: false, totals: { fileNow: 2_099_300 } });
+    expect(beforeClaims(book())).toBeNull();
+
+    const s = new Browser();
+    const made = await s.ok("POST", "/api/sample"), id = made.ws ?? made.id ?? (db().prepare("select id from organization order by rowid desc limit 1").get() as { id: string }).id;
+    const sample = openBook({ id, data: scoped(id) });
+    expect(sample.totals.fileNow).toBe(1_568_300);
+    expect(beforeClaims(sample)).toEqual({ fileNow: 2_099_300, claimed: 2, left: 5 });
+  });
 });

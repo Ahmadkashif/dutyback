@@ -1,4 +1,5 @@
 import type { Day } from "../engine/dates.ts";
+import { importersSeen, mustAsk } from "../engine/findings.ts";
 import { buildLedger } from "../engine/ledger.ts";
 import type { PackItem } from "../engine/packet.ts";
 import { readRules } from "../engine/rules.ts";
@@ -52,8 +53,16 @@ export function openBook(ws: { id: string; data: Scoped }, past?: Day) {
   const claims = data.list<ClaimRow>("claim", all).map(toClaim);
   const profile = readProfile(data);
   const ledger = buildLedger({ entries, profile, facts, claims }, count, rules, day);
+  const importers = importersSeen(entries), ask = mustAsk(entries, profile);
   const byNumber = new Map(entries.map((e) => [e.number, e]));
   const item = (finding: Finding): PackItem => ({ finding, entry: byNumber.get(finding.entry)! });
-  return { ...ledger, entries, ids, profile, today: day, count, item, items: ledger.findings.map(item) };
+  return { ...ledger, entries, ids, profile, facts, importers, ask, today: day, count, item, items: ledger.findings.map(item) };
 }
 export type OpenBook = ReturnType<typeof openBook>;
+
+/** What could be filed now if nothing had been claimed yet. Null when the claims make no difference to that sum. */
+export function beforeClaims(book: OpenBook): { fileNow: number; claimed: number; left: number } | null {
+  const act = (l: { findings: Finding[] }) => l.findings.filter((f) => f.standing === "act" && f.amountKind === "paid").length;
+  const fresh = buildLedger({ entries: book.entries, profile: book.profile, facts: book.facts, claims: [] }, book.count, rules, book.today), left = act(book);
+  return fresh.totals.fileNow === book.totals.fileNow ? null : { fileNow: fresh.totals.fileNow, claimed: act(fresh) - left, left };
+}

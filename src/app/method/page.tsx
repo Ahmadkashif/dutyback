@@ -16,7 +16,8 @@ const groups: [string, string[]][] = [
   ["Interest", ["interest_law", "deposit_days", "interest_rates"]],
 ];
 /** Built again every hour, so the words change when a day has passed. */
-export const revalidate = 3600;
+/** Made for each visit, so that the day and every text that depends on it are never old. */
+export const dynamic = "force-dynamic";
 export default function Page() {
   const by = new Map(facts.map((f) => [f.id, f]));
   return (
